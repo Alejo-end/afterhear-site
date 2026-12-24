@@ -4,15 +4,22 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Afterhear. A field recorder that keeps the past</title>
-    <meta name="description" content="Afterhear is a pocket field recorder that listens into a 25 second memory. Press KEEP after the sound, and the sound is saved. In development." />
+    <meta name="description" content="A pocket field recorder that is always listening. Press KEEP after the sound, and the 25 seconds before it are saved. In development." />
     <meta name="theme-color" content="#0b0a09" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content="Afterhear. A field recorder that keeps the past" />
-    <meta property="og:description" content="It listens all the time into a 25 second memory. Press KEEP after the sound, and the sound is saved. In development." />
+    <meta property="og:description" content="A pocket field recorder that is always listening. Press KEEP after the sound, and the 25 seconds before it are saved. In development." />
     <meta property="og:image" content="https://alejo-end.github.io/afterhear-site/img/share.jpg" />
     <link rel="preload" href="model/afterhear.glb" as="fetch" crossorigin />
   </head>
   <body id="top">
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <symbol id="wm" viewBox="-0.325 -3.925 26.794 4.25"><path d="M2.4 -1.2A1.2 1.2 0 1 0 0 -1.2A1.2 1.2 0 1 0 2.4 -1.2M2.4 -2.4L2.4 -0M4.12 -0L4.12 -2.88M5.086 -3.557A0.72 0.72 0 0 0 4.12 -2.88M3.4 -2.4L4.984 -2.4M6.8 -3.36L6.8 -0.72M6.8 -0.72A0.72 0.72 0 0 0 7.766 -0.043M6.08 -2.4L7.664 -2.4M11.16 -1.2A1.2 1.2 0 1 0 10.809 -0.351M8.76 -1.2L11.16 -1.2M12.16 -2.4L12.16 -0M13.746 -2.218A1.008 1.008 0 0 0 12.16 -1.392M14.744 -3.6L14.744 -0M16.76 -1.392A1.008 1.008 0 0 0 14.744 -1.392M16.76 -1.392L16.76 -0M20.16 -1.2A1.2 1.2 0 1 0 19.809 -0.351M17.76 -1.2L20.16 -1.2M23.56 -1.2A1.2 1.2 0 1 0 21.16 -1.2A1.2 1.2 0 1 0 23.56 -1.2M23.56 -2.4L23.56 -0M24.56 -2.4L24.56 -0M26.146 -2.218A1.008 1.008 0 0 0 24.56 -1.392" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    </svg>
+    <header class="site-head wide">
+      <a class="head-mark" href="#top" aria-label="afterhear, to the top"><svg class="wm wm-sm" viewBox="-0.325 -3.925 26.794 4.25" role="img" aria-label="afterhear"><use href="#wm" x="-0.325" y="-3.925" width="26.794" height="4.25"/></svg></a>
+      <nav aria-label="On this page"><a href="#film">Film</a><a href="#specs">Specs</a></nav>
+    </header>
     <afterhear-device aria-hidden="true"></afterhear-device>
     <img class="poster" src="img/art-700.webp" alt="" aria-hidden="true" loading="lazy" />
 
@@ -20,13 +27,12 @@
       <section id="stage" aria-label="Afterhear">
         <div class="stage-sticky">
           <div class="hero-copy">
-            <p class="eyebrow"><span>In development</span></p>
-            <h1 class="hero-mark">afterhear</h1>
+            <h1 class="hero-mark"><svg class="wm wm-hero" viewBox="-0.325 -3.925 26.794 4.25" role="img" aria-label="afterhear"><use href="#wm" x="-0.325" y="-3.925" width="26.794" height="4.25"/></svg></h1>
             <p class="hero-title">Keep what already happened.</p>
-            <p class="lede">Afterhear is a pocket field recorder that records the past. It listens all the time into a memory of 25 seconds. You press KEEP after the sound, and the sound is saved.</p>
+            <p class="lede">A pocket field recorder that is always listening. Press KEEP after the sound, and the 25 seconds before it are saved.</p>
             <div class="actions">
-              <a class="cue" href="#features">scroll</a>
-              <a class="film-link" href="#film">watch the film</a>
+              <a class="cue" href="#features">Scroll</a>
+              <a class="film-link" href="#film">Watch the film</a>
             </div>
           </div>
           <p class="note note-on">Listening.</p>
@@ -35,16 +41,13 @@
 
       <section id="features" aria-label="What Afterhear does">
         <article class="feature" data-view="idea" id="idea">
-          <p class="tag"><span class="idx">01</span>the idea</p>
-          <h2>It forgets unless you ask</h2>
-          <p>A bird, a door, a tram bell. You hear it and it is over. A normal recorder starts too late.</p>
-          <p>Afterhear listens from power on. The last 25 seconds live in memory only. Nothing goes to the card until you press <b>KEEP</b>, and the memory is empty again at power off.</p>
+          <h2>It is already listening</h2>
+          <p>From the moment you switch it on, the last 25 seconds stay in memory. Nothing goes to the card until you ask.</p>
         </article>
 
         <article class="feature" data-view="keep" id="how">
-          <p class="tag"><span class="idx">02</span>the ring of the past</p>
           <h2>Press after the sound</h2>
-          <p>New sound overwrites the oldest in a ring of memory. KEEP writes the ring and the sound that follows to the card as one file. A second press ends the take.</p>
+          <p>KEEP saves the 25 seconds before the press and goes on recording. Press again to end the take.</p>
           <div class="demo" id="demo">
             <div class="tl-host">
               <canvas class="tl" role="img" aria-label="A strip of sound that moves to the left. The last 25 seconds are bright: that is the memory. Older sound fades out. Sound in a kept take turns gold."></canvas>
@@ -58,198 +61,169 @@
               </div>
             </div>
             <ol class="takes" aria-label="Kept takes"></ol>
-            <p class="fine">A model in the browser with made up sound. It follows the rules of the firmware. No sound is recorded.</p>
+            <p class="fine">Try it. The sound here is made up and nothing is recorded.</p>
           </div>
-        </article>
-
-        <article class="feature" data-view="roll" id="roll">
-          <p class="tag"><span class="idx">03</span>pre-roll / post-roll</p>
-          <h2>How much past, how much after</h2>
-          <p>Two settings shape a take. Change them and press KEEP in the strip above.</p>
-          <div class="demo">
-            <div class="setting">
-              <p class="set-name" id="set-pre">Pre-roll: the past in a take</p>
-              <div class="seg" role="radiogroup" aria-labelledby="set-pre">
-                <button type="button" role="radio" aria-checked="false" data-pre="5">5 s</button>
-                <button type="button" role="radio" aria-checked="false" data-pre="10">10 s</button>
-                <button type="button" role="radio" aria-checked="true" data-pre="25">25 s</button>
-              </div>
-            </div>
-            <div class="setting">
-              <p class="set-name" id="set-post">Post-roll: after the press that ends it</p>
-              <div class="seg" role="radiogroup" aria-labelledby="set-post">
-                <button type="button" role="radio" aria-checked="true" data-post="0">0 s</button>
-                <button type="button" role="radio" aria-checked="false" data-post="3">3 s</button>
-                <button type="button" role="radio" aria-checked="false" data-post="6">6 s</button>
-              </div>
-            </div>
-            <div class="plugs">
-              <label><input type="checkbox" data-past-only /> past only: one press, nothing after it</label>
-            </div>
-            <div class="keep-row keep-row-2">
-              <button type="button" class="btn btn-ghost keep-btn">KEEP</button>
-              <p class="status" data-mirror aria-hidden="true"></p>
-            </div>
-          </div>
-          <dl class="facts">
-            <div><dt>Pre-roll</dt><dd>0 to 25 s at 48 kHz. Lower sample rates hold more: 37 s at 32 kHz, 74 s at 16 kHz.</dd></div>
-            <div><dt>Post-roll</dt><dd>0 to 60 s.</dd></div>
-            <div><dt>Past only</dt><dd>The take ends 0.3 s before the press, so the click of the key is not in it.</dd></div>
-          </dl>
         </article>
 
         <article class="feature" data-view="mics" id="mics">
-          <p class="tag"><span class="idx">04</span>mic l / mic r</p>
-          <h2>Two mics in the side walls</h2>
-          <p>One MEMS mic in the left wall and one in the right, 78 mm apart on one line. The case between them works as a baffle. A sound from straight ahead reaches both at the same time.</p>
-          <dl class="facts">
-            <div><dt>Mic</dt><dd>Infineon IM73A135, analog, on a 6 x 6 mm module that stands upright on the inner wall.</dd></div>
-            <div><dt>Port</dt><dd>Three slots in the wall, a vent against dust and water, a foam gasket, then the mic. The path is 3 mm long.</dd></div>
-            <div><dt>Honest limit</dt><dd>By estimate the mic path has the noise of a small handheld recorder. It is made for events, not for very quiet nature.</dd></div>
-          </dl>
+          <h2>Two ears, one each side</h2>
+          <p>A mic in the left wall and one in the right, 78 mm apart, with the case between them like a head.</p>
         </article>
 
         <article class="feature" data-view="paths" id="paths">
-          <p class="tag"><span class="idx">05</span>lo / hi</p>
-          <h2>No level to set</h2>
-          <p>Each mic feeds two paths: <b>LO</b>, a follower, and <b>HI</b>, a stage with 28.5 dB of gain. A TLV320ADC6140 converts all four at once. The firmware joins the two paths of each mic into one signal.</p>
-          <p>Files are 32 bit float by default, so a loud sound does not clip the file. The red <b class="red">CLIP</b> light means that the mic itself is at its limit.</p>
-        </article>
-
-        <article class="feature" data-view="board" id="board">
-          <p class="tag"><span class="idx">06</span>main board rev c</p>
-          <h2>The board</h2>
-          <dl class="facts">
-            <div><dt>Computer</dt><dd>Seeed XIAO ESP32-S3 Plus with 8 MB of PSRAM. The ring of the past takes 7.19 MB of it.</dd></div>
-            <div><dt>Audio</dt><dd>TLV320ADC6140 for the mics. TLV320DAC3100 for headphones on a 3.5 mm jack.</dd></div>
-            <div><dt>Storage</dt><dd>microSD, exFAT or FAT32. One WAV file per take.</dd></div>
-            <div><dt>Screen</dt><dd>Optional. A small 128 x 32 OLED can plug onto pads on the board and show the level. The window in the lid comes later.</dd></div>
-            <div><dt>Board</dt><dd>72 x 72 mm. Black mask, white print, gold finish.</dd></div>
-          </dl>
-        </article>
-
-        <article class="feature" data-view="art" id="art">
-          <p class="tag"><span class="idx">07</span>kallio 60.19 n 24.95 e</p>
-          <h2>A piece of land</h2>
-          <p>The underside of the board carries the hills of Kallio in Helsinki. The real relief of the land became contour lines in gold and white print, one line for every 2.5 m of height.</p>
-          <p>The lines are also a map for repair. Thirty points have their name printed beside them, and the test pads show their voltage.</p>
-        </article>
-
-        <article class="feature" data-view="power" id="power">
-          <p class="tag"><span class="idx">08</span>cell / gnd / ntc / bat+</p>
-          <h2>Power</h2>
-          <dl class="facts">
-            <div><dt>Cell</dt><dd>A LiPo pouch cell, 50 x 50 x 10 mm, about 3000 mAh, in a closed cradle under the board.</dd></div>
-            <div><dt>Charge</dt><dd>Over the USB-C port of the XIAO, through a BQ24073 charger with power path. A MAX17048 reads the cell.</dd></div>
-            <div><dt>Clock</dt><dd>An RV-3028 real time clock names the files. It keeps time while the switch is off.</dd></div>
-            <div><dt>Not measured</dt><dd>Battery life is not known until a board runs.</dd></div>
-          </dl>
-        </article>
-
-        <article class="feature" data-view="case" id="case">
-          <p class="tag"><span class="idx">09</span>78 x 78 x 26 mm</p>
-          <h2>The case</h2>
-          <p>A printed shell in light ASA. A dark shell gets too hot in the sun, so the outdoor case is light grey or white.</p>
-          <dl class="facts">
-            <div><dt>Door</dt><dd>A hinged door on a steel pin, held by magnets, covers USB-C, the headphone jack and the card.</dd></div>
-            <div><dt>Top</dt><dd>The KEEP key in a frosted light ring, and one knob.</dd></div>
-            <div><dt>Base</dt><dd>Four screws, four rubber feet and a 1/4 inch thread for a tripod.</dd></div>
-          </dl>
+          <h2>Nothing to set</h2>
+          <p>Each mic has one path for quiet sound and one for loud sound, joined into a 32 bit float file. A sudden bang does not clip it.</p>
         </article>
 
         <article class="feature" data-view="lights" id="lights">
-          <p class="tag"><span class="idx">10</span>lights</p>
-          <h2>Twelve amber lights</h2>
-          <p>The ring around the KEEP key says what the device does. Press a row to see it.</p>
+          <h2>Three keys and a knob</h2>
+          <p><b>KEEP</b> saves, <b>MARK</b> drops a marker, <b>MODE</b> opens the menu. Twelve amber lights round the key say what it is doing. Press a row to see one.</p>
           <div class="demo">
             <div class="ring-host ring-legend" data-ring="legend"></div>
             <ul class="legend" id="legend"></ul>
           </div>
         </article>
+
+        <article class="feature" data-view="board" id="board">
+          <h2>One board</h2>
+          <p>Computer, audio, card and charger on a single 72 mm board, in black and gold.</p>
+        </article>
+
+        <article class="feature" data-view="art" id="art">
+          <h2>A piece of Kallio</h2>
+          <p>The back of the board carries the contour lines of Kallio, Helsinki, drawn from the real height of the land.</p>
+        </article>
+
+        <article class="feature" data-view="power" id="power">
+          <h2>A flat cell below</h2>
+          <p>A 50 x 50 mm LiPo cell sits in its own closed cradle under the board. Charge it over USB-C.</p>
+        </article>
+
+        <article class="feature" data-view="case" id="case">
+          <h2>Fits a pocket</h2>
+          <p>78 mm square and 26 mm thin. A door over the ports, and a thread underneath for a tripod.</p>
+        </article>
       </section>
 
       <section id="film" class="wide" aria-labelledby="film-title">
         <header class="sec-head">
-          <p class="tag">the film</p>
           <h2 id="film-title">A call, kept</h2>
-          <p class="sec-lede">A blackbird calls over the hills of Kallio. The call is over, then one press of KEEP saves it.</p>
+          <p class="sec-lede">A blackbird calls. The call is over, then one press saves it.</p>
         </header>
         <figure class="film">
           <div class="film-frame">
-            <video id="film-video" src="film/afterhear-kallio.mp4" poster="img/film-poster.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="The Afterhear demo film, 58 seconds"></video>
+            <video id="film-video" src="film/afterhear-kallio.mp4" poster="img/film-poster.jpg" width="1280" height="720" muted loop playsinline preload="none" aria-label="The Afterhear demo film"></video>
             <div class="film-bar">
               <button type="button" class="film-btn" data-film-play aria-pressed="false">Play</button>
               <button type="button" class="film-btn" data-film-sound aria-pressed="false">Sound on</button>
             </div>
           </div>
-          <figcaption>Made from the drawings of the board and the case. The sound is made up. Relief: National Land Survey of Finland, CC BY 4.0.</figcaption>
+          <figcaption>Made from the drawings of the board and the case. Relief: National Land Survey of Finland, CC BY 4.0.</figcaption>
         </figure>
       </section>
 
-      <section id="firmware" class="wide" aria-labelledby="firmware-title">
+      <section id="specs" class="wide" aria-labelledby="specs-title">
         <header class="sec-head">
-          <p class="tag">firmware, revision c</p>
-          <h2 id="firmware-title">Written, not yet run</h2>
-          <p class="sec-lede">The firmware compiles with no warning and 79 tests of it pass on a computer. It has not run on a board. The list shows what is written. Each feature still needs its proof on hardware.</p>
+          <h2 id="specs-title">Specifications</h2>
+          <p class="sec-lede">As designed. Afterhear is in development, so nothing here is measured yet.</p>
         </header>
-        <div class="fw" id="fw"></div>
-        <p class="fw-note">Also written and waiting for a board: the other sample rates (44.1, 32, 24 and 16 kHz), the Wi-Fi page for files and settings, USB disk mode, firmware updates and deep sleep.</p>
-      </section>
-
-      <section id="process" class="wide" aria-labelledby="process-title">
-        <header class="sec-head">
-          <p class="tag">design process</p>
-          <h2 id="process-title">Drawn, checked, drawn again</h2>
-          <p class="sec-lede">Nothing is built yet. The work so far is drawing and checking.</p>
-        </header>
-        <div class="gallery">
-          <figure class="ph-art"><img src="img/art.webp" srcset="img/art-700.webp 700w, img/art.webp 1400w" sizes="(min-width: 960px) 46vw, 100vw" width="1400" height="1400" alt="The underside of the Afterhear board. Black with white and gold contour lines of a hilly piece of land round the word afterhear, and names beside gold test points." loading="lazy" decoding="async" /><figcaption>art side, as drawn in KiCad</figcaption></figure>
-          <figure class="ph-parts"><img src="img/parts.webp" srcset="img/parts-700.webp 700w, img/parts.webp 1400w" sizes="(min-width: 960px) 46vw, 100vw" width="1400" height="1400" alt="The part side of the board. A circle of twelve small LEDs round the KEEP switch, the card socket on the left, the encoder at the top right and the word afterhear on the right edge, with a few contour lines between the parts." loading="lazy" decoding="async" /><figcaption>part side</figcaption></figure>
-          <figure class="ph-dir"><img src="img/dir-first-700.webp" width="700" height="700" alt="The first board art: broken gold circles and the name in wide capitals." loading="lazy" decoding="async" /><figcaption>first art, found too plain</figcaption></figure>
-          <figure class="ph-dir"><img src="img/dir-rings-700.webp" width="700" height="700" alt="The art of revision B: white and gold growth rings like a tree cut across." loading="lazy" decoding="async" /><figcaption>growth rings, the art of rev b</figcaption></figure>
-          <figure class="ph-dir"><img src="img/dir-mycelium-700.webp" width="700" height="700" alt="A tried direction: thin branching threads like the roots of a fungus." loading="lazy" decoding="async" /><figcaption>tried: mycelium</figcaption></figure>
+        <div class="specs">
+          <section class="sg">
+            <h3>Recording</h3>
+            <dl>
+              <div><dt>Memory</dt><dd>25 s of the past, stereo, 24 bit at 48 kHz, held in RAM only</dd></div>
+              <div><dt>Past in a take</dt><dd>0 to 25 s at 48 kHz, up to 75 s at 16 kHz</dd></div>
+              <div><dt>After the last press</dt><dd>0 to 60 s</dd></div>
+              <div><dt>Past only</dt><dd>One press keeps the past and nothing after it</dd></div>
+              <div><dt>Level trigger</dt><dd>A loud sound starts a take, with its past</dd></div>
+              <div><dt>Sound diary</dt><dd>Keeps a slice at a set interval</dd></div>
+              <div><dt>Markers</dt><dd>Up to 31 per file, from MARK or the knob</dd></div>
+            </dl>
+          </section>
+          <section class="sg">
+            <h3>Audio</h3>
+            <dl>
+              <div><dt>Microphones</dt><dd>2 x Infineon IM73A135 MEMS, in the side walls, 78 mm apart</dd></div>
+              <div><dt>Gain</dt><dd>Two paths per mic, LO and HI (+28.5 dB), joined in firmware. No gain to set</dd></div>
+              <div><dt>Converter</dt><dd>TLV320ADC6140, four channels</dd></div>
+              <div><dt>Sample rates</dt><dd>48, 44.1, 32, 24, 16 kHz</dd></div>
+              <div><dt>Low cut</dt><dd>Off, 40, 80, 120, 160, 240 Hz</dd></div>
+              <div><dt>Stereo</dt><dd>Channel swap, trim per side, width from mono to double</dd></div>
+              <div><dt>Headphones</dt><dd>3.5 mm, TLV320DAC3100, live monitor, 30 volume steps</dd></div>
+            </dl>
+          </section>
+          <section class="sg">
+            <h3>Storage</h3>
+            <dl>
+              <div><dt>Card</dt><dd>microSD, exFAT or FAT32</dd></div>
+              <div><dt>Files</dt><dd>WAV, one per take. 32 bit float, 24 bit or 16 bit</dd></div>
+              <div><dt>Metadata</dt><dd>BWF time stamp, iXML names, cue points for KEEP and markers</dd></div>
+              <div><dt>Long takes</dt><dd>Over 4 GB on exFAT</dd></div>
+              <div><dt>Power cut</dt><dd>The open take is repaired at the next start</dd></div>
+            </dl>
+          </section>
+          <section class="sg">
+            <h3>Controls</h3>
+            <dl>
+              <div><dt>Keys</dt><dd>KEEP, MARK, MODE</dd></div>
+              <div><dt>Knob</dt><dd>Encoder with push: volume, light level, menu</dd></div>
+              <div><dt>Lights</dt><dd>12 amber in a ring round KEEP, red CLIP, amber RADIO</dd></div>
+              <div><dt>Power</dt><dd>Slide switch in the side wall</dd></div>
+              <div><dt>Display</dt><dd>Optional 0.91 in OLED, 128 x 32, level trace. Window in the lid to come</dd></div>
+            </dl>
+          </section>
+          <section class="sg">
+            <h3>Connections</h3>
+            <dl>
+              <div><dt>USB-C</dt><dd>Charging, card as a USB drive</dd></div>
+              <div><dt>Headphones</dt><dd>3.5 mm stereo</dd></div>
+              <div><dt>Wi-Fi</dt><dd>Its own network and a page for takes, settings and updates. Off until you turn it on</dd></div>
+            </dl>
+          </section>
+          <section class="sg">
+            <h3>Power</h3>
+            <dl>
+              <div><dt>Cell</dt><dd>LiPo, 50 x 50 x 10 mm, about 3000 mAh</dd></div>
+              <div><dt>Charging</dt><dd>USB-C, up to 500 mA</dd></div>
+              <div><dt>Gauge</dt><dd>Charge shown on the ring</dd></div>
+              <div><dt>Clock</dt><dd>Keeps time while switched off</dd></div>
+              <div><dt>Battery life</dt><dd>To be measured on the first board</dd></div>
+            </dl>
+          </section>
+          <section class="sg">
+            <h3>Computer</h3>
+            <dl>
+              <div><dt>Module</dt><dd>Seeed XIAO ESP32-S3 Plus</dd></div>
+              <div><dt>Memory</dt><dd>8 MB PSRAM, 16 MB flash</dd></div>
+              <div><dt>Updates</dt><dd>Over Wi-Fi, or from the card</dd></div>
+            </dl>
+          </section>
+          <section class="sg">
+            <h3>Size and build</h3>
+            <dl>
+              <div><dt>Size</dt><dd>78 x 78 x 26 mm</dd></div>
+              <div><dt>Shell</dt><dd>Printed ASA, light grey or white</dd></div>
+              <div><dt>Light ring</dt><dd>Clear, frosted top</dd></div>
+              <div><dt>Door</dt><dd>Hinged on a steel pin, held by magnets, sealed. Covers USB-C, card and jack</dd></div>
+              <div><dt>Base</dt><dd>4 screws, 4 rubber feet, 1/4 in tripod thread</dd></div>
+              <div><dt>Board</dt><dd>72 x 72 mm, black, gold finish, Kallio contour art</dd></div>
+            </dl>
+          </section>
         </div>
-        <dl class="spec process-list">
-          <div><dt>Board art</dt><dd>Three directions were drawn as real board renders: growth rings, topographic lines and mycelium. Revision B took the rings. Revision C goes back to the lines, now drawn from the real relief of Kallio, so the board carries a real place.</dd></div>
-          <div><dt>Enclosure</dt><dd>The case is a script in FreeCAD. The model holds every part of the board, and the script tests it: 132 checks pass, with no clash over 1081 pairs of parts.</dd></div>
-          <div><dt>Reviews</dt><dd>Four reviews, five studies, one round of board fixes and one independent check. The electrical and the design rule checks of KiCad show no error.</dd></div>
-          <div><dt>Simulations</dt><dd>Circuit simulation of the power path and the audio front end, runs over part tolerances, a thermal model of the case in the sun and a study of the antenna place. None found a blocker.</dd></div>
-          <div><dt>Mics</dt><dd>The mic ports moved from the top face to the side walls after a study of handheld recorder mics.</dd></div>
-        </dl>
-      </section>
-
-      <section id="details" class="wide" aria-labelledby="details-title">
-        <header class="sec-head">
-          <h2 id="details-title">Specifications</h2>
-          <p class="sec-lede">As designed. Not measured.</p>
-        </header>
-        <dl class="spec">
-          <div><dt>Size</dt><dd><span class="num">78 x 78 x 26 mm</span></dd></div>
-          <div><dt>Memory of the past</dt><dd>25 s, stereo, 24 bit at 48 kHz, in RAM only.</dd></div>
-          <div><dt>Files</dt><dd>WAV, 32 bit float by default, or 24 or 16 bit. Broadcast data with the clock time, cue points for the KEEP press and for markers. Takes over 4 GB on exFAT.</dd></div>
-          <div><dt>Mics</dt><dd>Two Infineon IM73A135 in the side walls, 78 mm apart. Two gain paths per mic.</dd></div>
-          <div><dt>Converters</dt><dd>TLV320ADC6140 in, TLV320DAC3100 out to headphones.</dd></div>
-          <div><dt>Computer</dt><dd>Seeed XIAO ESP32-S3 Plus, 8 MB PSRAM.</dd></div>
-          <div><dt>Screen</dt><dd>Optional 128 x 32 OLED on pads of the board.</dd></div>
-          <div><dt>Controls</dt><dd>KEEP key, one encoder with push, a power slider. Twelve amber lights, a red CLIP light and an amber RADIO light.</dd></div>
-          <div><dt>Power</dt><dd>LiPo pouch cell, about 3000 mAh. Charge over USB-C.</dd></div>
-          <div><dt>Case</dt><dd>Printed in light ASA. Clear light ring. Door over the ports. Tripod thread.</dd></div>
-          <div class="spec-edition"><dt>Status</dt><dd>In development. No board is built.</dd></div>
-        </dl>
       </section>
 
       <section id="order" class="wide" aria-labelledby="order-title">
-        <p class="order-mark" aria-hidden="true">afterhear</p>
-        <h2 id="order-title">Not a product yet</h2>
-        <p class="order-lede">Afterhear is a study project. The next step is the first board and the first sound.</p>
-        <p class="order-actions"><a class="btn btn-lg" href="https://github.com/Alejo-end/afterhear-site" target="_blank" rel="noopener">This page on GitHub</a></p>
-        <p class="spare">The source of this page is open. The files of the board, the case and the firmware are not public yet.</p>
+        <p class="order-mark" aria-hidden="true"><svg class="wm wm-md" viewBox="-0.325 -3.925 26.794 4.25"><use href="#wm" x="-0.325" y="-3.925" width="26.794" height="4.25"/></svg></p>
+        <h2 id="order-title">Not for sale yet</h2>
+        <p class="order-lede">Designed, checked and written. The first board is next.</p>
+        <p class="order-actions"><a class="btn btn-lg btn-ghost" href="https://github.com/Alejo-end/afterhear-site" target="_blank" rel="noopener">This page on GitHub</a></p>
       </section>
 
       <footer class="foot wide">
-        <p>A project of the Digital Fabrication course in the New Media master. Board in KiCad, case in FreeCAD. Page built with three.js, GSAP and Lenis, set in Fraunces and Figtree. Built with Claude Code.</p>
-        <p>Relief in the board art and the film: National Land Survey of Finland, CC BY 4.0.</p>
-        <p class="made">made by <a href="https://alejandrodeleon.space">Alejandro</a></p>
+        <p class="foot-mark" aria-hidden="true"><svg class="wm wm-sm" viewBox="-0.325 -3.925 26.794 4.25"><use href="#wm" x="-0.325" y="-3.925" width="26.794" height="4.25"/></svg></p>
+        <p>A project of the Digital Fabrication course in the New Media master. Board in KiCad, case in FreeCAD.</p>
+        <p>Relief: National Land Survey of Finland, CC BY 4.0.</p>
+        <p class="made">Made by <a href="https://alejandrodeleon.space">Alejandro</a></p>
       </footer>
     </main>
 

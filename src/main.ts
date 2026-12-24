@@ -9,7 +9,7 @@ import type { AfterhearDevice } from "./afterhear-device";
 import { Recorder, pattern, type Lights, type Pattern } from "./recorder";
 import { mountRing } from "./ring";
 import { mountTimeline } from "./timeline";
-import { FIRMWARE, LIGHTS } from "./data";
+import { LIGHTS } from "./data";
 
 gsap.registerPlugin(ScrollTrigger);
 ScrollTrigger.config({ ignoreMobileResize: true });
@@ -108,7 +108,6 @@ const drawStrip = mountTimeline($<HTMLCanvasElement>(".tl"), rec);
 const showDemoRing = mountRing($("[data-ring=demo]"));
 const showLegendRing = mountRing($("[data-ring=legend]"), { extras: true });
 const status = $("#demo .status");
-const mirror = $("[data-mirror]");
 const count = $(".count");
 const takes = $(".takes");
 const keepBtns = $$<HTMLButtonElement>(".keep-btn");
@@ -138,7 +137,7 @@ function renderTakes() {
 }
 function onChange() {
   const text = statusText();
-  if (status.textContent !== text) status.textContent = mirror.textContent = text;
+  if (status.textContent !== text) status.textContent = text;
   keepBtns.forEach((b) => b.classList.toggle("on", rec.state === "take"));
   renderTakes();
 }
@@ -153,20 +152,6 @@ keepBtns.forEach((b) =>
     rec.keep();
   }),
 );
-
-$$<HTMLButtonElement>("[data-pre]").forEach((b) =>
-  b.addEventListener("click", () => {
-    rec.preroll = Number(b.dataset.pre);
-    $$("[data-pre]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
-  }),
-);
-$$<HTMLButtonElement>("[data-post]").forEach((b) =>
-  b.addEventListener("click", () => {
-    rec.postroll = Number(b.dataset.post);
-    $$("[data-post]").forEach((x) => x.setAttribute("aria-checked", String(x === b)));
-  }),
-);
-$<HTMLInputElement>("[data-past-only]").addEventListener("change", (e) => (rec.pastOnly = (e.target as HTMLInputElement).checked));
 
 // ---- the legend of the lights ----------------------------------------------------------
 const legend = $("#legend");
@@ -193,31 +178,6 @@ for (const row of LIGHTS) {
 }
 function markLegend(p: Pattern | null) {
   $$<HTMLButtonElement>("#legend button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pattern === p)));
-}
-
-// ---- the firmware list ------------------------------------------------------------------
-const fw = $("#fw");
-for (const g of FIRMWARE) {
-  const sec = document.createElement("section");
-  const h = document.createElement("h3");
-  h.textContent = g.group;
-  const ul = document.createElement("ul");
-  for (const f of g.items) {
-    const li = document.createElement("li");
-    const what = document.createElement("span");
-    what.className = "what";
-    what.textContent = f.what;
-    const state = document.createElement("span");
-    state.className = f.tested ? "state tested" : "state";
-    state.textContent = f.tested ? "written, tested on a computer" : "written";
-    const how = document.createElement("span");
-    how.className = "how";
-    how.textContent = f.how;
-    li.append(what, state, how);
-    ul.appendChild(li);
-  }
-  sec.append(h, ul);
-  fw.appendChild(sec);
 }
 
 // ---- one clock for the small drawings: they run only while they are on the screen -------
