@@ -1,0 +1,321 @@
+/* Afterhear: black mask, gold finish, white print, amber light. The board sets the room:
+   warm black, with the gold of the board as the one accent and amber only where a light is
+   meant. Fraunces is the face of the name on the board, so it sets the name and the titles.
+   Figtree sets everything else. */
+:root {
+  --bg: #0b0a09;
+  --bg-in: #171513;
+  --ink: #efece4;      /* the white print */
+  --ink-2: #c8c3b8;
+  --mute: #a09a8e;
+  --faint: #8b857a;
+  --gold: #d9ae5a;     /* the gold finish of the board */
+  --gold-hi: #ecc679;
+  --gold-dim: #8a6c33;
+  --amber: #ffb02e;    /* the ring of lights */
+  --red: #ff6a57;      /* the CLIP light */
+  --rule: rgb(239 236 228 / 0.1);
+  --rule-2: rgb(239 236 228 / 0.2);
+  --card: rgb(11 10 9 / 0.9);
+  --gutter: 20px;
+  --measure: 34rem;
+  --max: 1320px;
+  --sans: "Figtree Variable", "Avenir Next", Avenir, system-ui, sans-serif;
+  --serif: "Fraunces Variable", "Iowan Old Style", Georgia, serif;
+  --mono: var(--sans); /* small labels: the same face, demi, with tabular figures */
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0;
+  min-height: 100svh;
+  color: var(--ink);
+  background: radial-gradient(120% 80% at 50% 40%, var(--bg-in), var(--bg) 70%) fixed;
+  font: 400 17px/1.55 var(--sans);
+  font-kerning: normal;
+  -webkit-font-smoothing: antialiased;
+  font-variant-numeric: tabular-nums;
+  overflow-x: hidden;
+}
+a { color: var(--gold); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+b { font-weight: 600; color: var(--ink); }
+b.red { color: var(--red); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* labels, indices and bytes: small demi, lower case, like the plate's print */
+.tag, .eyebrow {
+  margin: 0; font: 600 0.8rem/1.4 var(--mono); letter-spacing: 0.03em; color: var(--mute);
+}
+.tag .idx { color: var(--gold); margin-right: 1.1em; }
+
+/* buttons: gold, like the board */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 0.6em;
+  height: 48px; padding: 0 28px; border: 0; border-radius: 999px; cursor: pointer;
+  background: var(--gold); color: #171003; font: 650 1rem/1 var(--sans); letter-spacing: 0.01em; text-decoration: none;
+  transition: background 0.2s, transform 0.2s;
+}
+.btn:hover { background: var(--gold-hi); }
+.btn:active { transform: scale(0.98); }
+.btn-sm { height: 34px; padding: 0 18px; font-size: 0.88rem; }
+.btn-lg { height: 56px; padding: 0 40px; font-size: 1.08rem; }
+.btn-ghost { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1px var(--rule-2); }
+.btn-ghost:hover { background: rgb(239 236 228 / 0.06); }
+
+/* ---- the device: one fixed canvas behind the page (the large viewport height, so a
+   phone's address bar coming and going never resizes it) */
+afterhear-device { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; display: block; }
+afterhear-device canvas { width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 0.9s ease-out; }
+afterhear-device.ready canvas { opacity: 1; }
+.poster { display: none; }
+.no-webgl .poster { display: block; position: fixed; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 12svh var(--gutter) 34svh; z-index: 0; }
+main { position: relative; z-index: 1; }
+
+/* ---- the stage ------------------------------------------------------------- */
+#stage { height: 520svh; }
+.stage-sticky { position: sticky; top: 0; height: 100svh; pointer-events: none; }
+.hero-copy {
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: max(28px, env(safe-area-inset-bottom));
+  max-width: 36rem; pointer-events: auto;
+}
+.eyebrow { display: flex; gap: 1.6em; margin-bottom: 22px; }
+.eyebrow span { color: var(--gold); }
+.hero-mark { margin: 0 0 18px -0.04em; font: 500 68px/0.95 var(--serif); letter-spacing: -0.035em; color: var(--ink); font-variation-settings: "opsz" 144; text-shadow: 0 0 40px rgb(11 10 9 / 0.8); }
+.hero-title {
+  margin: 0; font-size: clamp(24px, 4.2vw, 40px); line-height: 1.1; font-weight: 500; letter-spacing: -0.015em; text-wrap: balance; color: var(--gold);
+}
+.lede { margin: 16px 0 0; max-width: 30rem; font-size: 1.06rem; line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 28px; margin-top: 28px; }
+.cue { display: inline-flex; align-items: center; gap: 12px; color: var(--mute); text-decoration: none; font: 500 0.75rem/1 var(--mono); }
+.cue::before {
+  content: ""; width: 1px; height: 28px; background: linear-gradient(var(--gold), transparent);
+  animation: cue 2.4s ease-in-out infinite;
+}
+.cue:hover { color: var(--ink); }
+@keyframes cue { 0%, 100% { transform: scaleY(0.3); transform-origin: top; opacity: 0.4; } 50% { transform: scaleY(1); opacity: 1; } }
+.note {
+  position: absolute; left: var(--gutter); right: var(--gutter); bottom: 32px; margin: 0;
+  max-width: var(--measure); opacity: 0; visibility: hidden; text-wrap: pretty;
+}
+.note-on { font: 500 clamp(24px, 3.2vw, 38px)/1.1 var(--serif); letter-spacing: -0.02em; color: var(--amber); }
+
+/* ---- the sections: on a phone the device keeps the top of the screen and the text
+   comes up under it in cards; on a desktop the device keeps the left half */
+#features { position: relative; padding: 0 var(--gutter); }
+.feature { max-width: var(--measure); min-height: 100svh; padding: 48svh 0 8svh; }
+.feature > * { position: relative; }
+.feature > :first-child { margin-top: 0; }
+.feature .tag, .feature h2, .feature p, .feature .facts, .feature .demo, .feature .legend {
+  background: var(--card); margin: 0; padding: 0 18px;
+}
+.feature .tag { padding-top: 20px; border-radius: 14px 14px 0 0; }
+.feature > :last-child { padding-bottom: 22px; border-radius: 0 0 14px 14px; }
+.feature p + p, .feature h2 + p, .feature h2 + .facts, .feature p + .demo, .feature p + .legend { padding-top: 14px; }
+.feature h2 { font-family: var(--serif); font-size: clamp(30px, 3.4vw, 46px); line-height: 1.06; font-weight: 500; letter-spacing: -0.025em; padding-top: 12px; padding-bottom: 4px; text-wrap: balance; }
+.feature p { color: var(--ink-2); text-wrap: pretty; }
+
+.facts { margin: 0; display: grid; gap: 0; }
+.facts > div { padding: 14px 0; border-top: 1px solid var(--rule); }
+.facts > div:first-child { border-top: 0; padding-top: 6px; }
+.facts dt { font-weight: 600; color: var(--ink); }
+.facts dd { margin: 4px 0 0; color: var(--ink-2); text-wrap: pretty; }
+
+/* ---- demos ---------------------------------------------------------------- */
+.demo { display: grid; gap: 18px; padding-top: 22px !important; }
+.controls { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; }
+.seg {
+  display: inline-flex; gap: 2px; padding: 3px; border-radius: 999px; justify-self: start;
+  background: #000; box-shadow: inset 0 0 0 1px var(--rule-2);
+}
+.seg button {
+  font: 500 0.78rem/1 var(--mono); padding: 9px 14px; border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--mute); transition: color 0.2s, background 0.2s;
+}
+.seg button:hover { color: var(--ink); }
+.seg button[aria-checked="true"] { background: var(--gold); color: #171003; }
+
+.log, .status { margin: 0; padding: 0 !important; background: none !important; font: 400 0.84rem/1.55 var(--mono); color: var(--ink-2); }
+.status { min-height: 1.55em; }
+
+.plugs { display: flex; flex-wrap: wrap; gap: 8px 20px; font: 500 0.8rem/1.2 var(--mono); color: var(--ink-2); }
+.plugs label { display: inline-flex; gap: 9px; align-items: center; cursor: pointer; }
+.plugs input { accent-color: var(--gold); width: 16px; height: 16px; margin: 0; }
+
+/* ---- the strip of sound, the ring and the KEEP key ------------------------------ */
+/* the demos sit on their own dark panel, so the device turning behind never shows through */
+.tl-host {
+  border-radius: 14px; background: #0c0b0a; box-shadow: inset 0 0 0 1px var(--rule), 0 30px 60px -30px rgb(0 0 0 / 0.8);
+  overflow: hidden;
+}
+.tl { display: block; width: 100%; height: 150px; }
+.keep-row { display: grid; grid-template-columns: 112px 1fr; gap: 22px; align-items: center; }
+.keep-row-2 { grid-template-columns: auto 1fr; }
+.keep-side { display: grid; gap: 10px; justify-items: start; min-width: 0; }
+.keep-btn { min-width: 124px; letter-spacing: 0.08em; }
+.keep-btn.on { background: var(--amber); box-shadow: 0 0 34px -6px rgb(255 176 46 / 0.7); }
+.btn-ghost.keep-btn.on { background: transparent; box-shadow: inset 0 0 0 1px var(--amber), 0 0 34px -10px rgb(255 176 46 / 0.7); color: var(--amber); }
+.count { margin: 0; padding: 0 !important; background: none !important; font: 500 0.8rem/1.4 var(--mono); color: var(--mute); min-height: 1.4em; }
+.ring-host { line-height: 0; }
+.ring-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.ring-svg .seat { fill: none; stroke: var(--rule-2); stroke-width: 0.5; }
+.ring-svg .cap { fill: #171614; stroke: var(--rule); stroke-width: 0.5; }
+.ring-svg .led { fill: var(--amber); }
+.ring-svg .led-off { fill: rgb(239 236 228 / 0.1); }
+.ring-svg .led.clip { fill: var(--red); }
+.ring-svg text { fill: var(--mute); font: 600 3.4px/1 var(--sans); letter-spacing: 0.08em; }
+.ring-legend { width: 132px; margin: 0 !important; padding: 18px 18px 6px !important; box-sizing: content-box; }
+.takes { list-style: none; margin: 0; padding: 0 !important; background: none !important; display: grid; gap: 0; }
+.takes:empty { display: none; }
+.takes li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--rule); }
+.takes .name { font: 500 0.8rem/1.4 var(--mono); color: var(--gold); overflow-wrap: anywhere; }
+.takes .len { font: 400 0.8rem/1.4 var(--mono); color: var(--mute); }
+.fine { margin: 0; padding: 0 !important; background: none !important; color: var(--faint) !important; font: 400 0.74rem/1.5 var(--mono); text-wrap: pretty; }
+.setting { display: grid; gap: 9px; }
+.set-name { margin: 0; padding: 0 !important; background: none !important; font: 500 0.8rem/1.3 var(--mono); color: var(--mute) !important; }
+
+/* ---- the light legend ------------------------------------------------------- */
+.legend { list-style: none; display: grid; gap: 0; padding-top: 14px !important; }
+.legend li + li { border-top: 1px solid var(--rule); }
+.legend button, .legend li > div {
+  display: grid; grid-template-columns: 18px 1fr; gap: 14px; align-items: center; width: 100%;
+  padding: 11px 6px; border: 0; background: transparent; color: var(--ink-2);
+  font: inherit; font-size: 0.94rem; text-align: left;
+}
+.legend button { cursor: pointer; border-radius: 6px; }
+.legend button:hover { background: rgb(217 174 90 / 0.07); color: var(--ink); }
+.legend .sw { width: 18px; height: 18px; border-radius: 50%; box-shadow: 0 0 12px -2px currentColor, inset 0 0 0 1px rgb(255 255 255 / 0.15); }
+.legend li > div { color: var(--mute); }
+
+/* ---- after the sections: centred, the whole width -------------------------------- */
+.wide { position: relative; z-index: 2; width: 100%; max-width: calc(var(--max) + 2 * var(--gutter)); margin: 0 auto; padding-left: var(--gutter); padding-right: var(--gutter); }
+.sec-head { display: grid; gap: 14px; justify-items: center; text-align: center; margin-bottom: 48px; }
+.sec-head h2, #order h2 { margin: 0; font: 500 clamp(36px, 5.4vw, 72px)/1.02 var(--serif); letter-spacing: -0.035em; text-wrap: balance; }
+.sec-lede { margin: 6px 0 0; max-width: 36rem; color: var(--ink-2); font-size: 1.06rem; text-wrap: pretty; }
+
+#process { padding-top: 120px; padding-bottom: 40px; }
+.gallery { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 32px 16px; align-items: end; }
+.gallery figure { margin: 0; display: grid; gap: 14px; }
+.gallery img { display: block; width: 100%; height: auto; filter: drop-shadow(0 28px 36px rgb(0 0 0 / 0.65)); }
+.ph-dir img { filter: none; opacity: 0.86; }
+.gallery figcaption { font: 500 0.72rem/1 var(--mono); color: var(--mute); }
+.ph-art, .ph-parts { grid-column: 1 / -1; }
+.ph-dir { grid-column: span 4; }
+
+#details, #firmware { padding-top: 120px; padding-bottom: 40px; }
+.spec { margin: 0 auto; max-width: 62rem; display: grid; grid-template-columns: 1fr; border-top: 1px solid var(--rule-2); }
+.spec > div { display: grid; grid-template-columns: 1fr; gap: 6px; padding: 22px 0; border-bottom: 1px solid var(--rule); }
+.spec dt { font: 500 0.75rem/1.4 var(--mono); color: var(--mute); }
+.spec dd { margin: 0; color: var(--ink-2); font-size: 1rem; line-height: 1.55; text-wrap: pretty; max-width: 40rem; }
+.spec .num { font: 500 1.05rem/1.4 var(--mono); color: var(--ink); }
+.spec-edition dd { color: var(--gold); }
+.downloads { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+
+#order { padding-top: 140px; padding-bottom: 100px; text-align: center; display: grid; justify-items: center; }
+.order-mark { margin: 0 0 30px; font: 500 34px/1 var(--serif); letter-spacing: -0.03em; color: var(--gold); }
+.order-lede { max-width: 30rem; margin: 22px 0 0; font-size: 1.12rem; color: var(--ink-2); text-wrap: balance; }
+.order-actions { display: flex; flex-direction: column; align-items: center; gap: 18px; margin: 40px 0 0; }
+.spare { max-width: 28rem; margin: 72px 0 0; padding-top: 28px; border-top: 1px solid var(--rule); font-size: 0.92rem; color: var(--mute); text-wrap: balance; }
+.spare a { color: var(--ink-2); }
+.alt { font: 500 0.78rem/1 var(--mono); color: var(--mute); text-decoration: underline; text-decoration-color: var(--rule-2); }
+.alt:hover { color: var(--ink); }
+.fine { margin: 28px 0 0; color: var(--faint); font: 400 0.72rem/1.5 var(--mono); max-width: 34rem; text-wrap: pretty; }
+
+.foot { display: grid; gap: 14px; padding-top: 28px; padding-bottom: max(48px, env(safe-area-inset-bottom)); border-top: 1px solid var(--rule); }
+.foot p { margin: 0; max-width: 46rem; color: var(--faint); font: 400 0.72rem/1.6 var(--mono); text-wrap: pretty; }
+.foot .made { color: var(--mute); }
+
+/* ---- phone details ---------------------------------------------------------------- */
+@media (max-width: 959px) {
+  /* the cards: nearly the full width, solid, so the device never shows through the words,
+     and a little more air between the lines */
+  #features { padding: 0 8px; }
+  .feature { max-width: none; }
+  .feature .tag, .feature h2, .feature p, .feature .facts, .feature .demo, .feature .legend {
+    background: #0e0e10; padding-left: 22px; padding-right: 22px;
+  }
+  .feature .tag { padding-top: 24px; border-radius: 20px 20px 0 0; box-shadow: inset 0 1px 0 var(--rule); }
+  .feature > :last-child { padding-bottom: 28px; border-radius: 0 0 20px 20px; }
+  .feature h2 { padding-top: 14px; padding-bottom: 6px; }
+  .feature p + p, .feature h2 + p, .feature h2 + .facts, .feature p + .demo, .feature p + .legend { padding-top: 16px; }
+  .facts > div { padding: 16px 0; }
+  .demo { gap: 22px; padding-top: 26px !important; }
+}
+
+/* ---- desktop: the device keeps the left half, the words read on the right --------- */
+@media (min-width: 960px) {
+  :root { --gutter: 48px; }
+  body { font-size: 18px; }
+  .hero-copy { bottom: 72px; }
+  .hero-mark { font-size: 104px; }
+  .lede { font-size: 1.2rem; }
+  .note { bottom: 72px; }
+  #features { display: grid; grid-template-columns: 1fr minmax(440px, 560px); column-gap: 56px; padding-right: max(var(--gutter), calc((100vw - var(--max)) / 2)); }
+  .feature { grid-column: 2; padding: 22svh 0; min-height: 92svh; display: flex; flex-direction: column; justify-content: center; }
+  .feature .tag, .feature h2, .feature p, .feature .facts, .feature .demo, .feature .legend { background: none; padding-left: 0; padding-right: 0; }
+  .feature > :last-child { padding-bottom: 0; }
+  .feature .tag { padding-top: 0; }
+  .feature h2 { padding-top: 16px; padding-bottom: 6px; }
+
+  #process { padding-top: 200px; }
+  .gallery { max-width: 1180px; margin: 0 auto; gap: 96px 32px; }
+  .ph-art { grid-column: 1 / span 6; }
+  .ph-parts { grid-column: 7 / span 6; }
+  .sec-head { margin-bottom: 72px; }
+
+  #details { padding-top: 200px; }
+  .spec > div { grid-template-columns: 14rem 1fr; gap: 32px; padding: 28px 0; }
+  .spec dd { font-size: 1.06rem; }
+  .spec-edition dd { font-size: 1.4rem; letter-spacing: -0.015em; }
+
+  #order { padding-top: 220px; padding-bottom: 160px; }
+  .order-mark { font-size: 44px; }
+}
+@media (min-width: 1400px) {
+  .hero-mark { font-size: 124px; }
+}
+
+.reduce #stage { height: 100svh; }
+.reduce .cue { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  * { animation: none !important; transition: none !important; }
+}
+
+/* beside the device the words keep a soft dark edge, so a part that turns under them never
+   costs a letter */
+@media (min-width: 960px) {
+  .feature { text-shadow: 0 0 14px var(--bg), 0 0 3px var(--bg); }
+}
+
+
+/* ---- the firmware list ---------------------------------------------------------- */
+#firmware { padding-top: 120px; }
+.fw { display: grid; grid-template-columns: 1fr; gap: 40px 48px; max-width: 62rem; margin: 0 auto; }
+.fw h3 { margin: 0 0 6px; font: 600 0.8rem/1.4 var(--mono); letter-spacing: 0.03em; color: var(--gold); }
+.fw ul { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule-2); }
+.fw li { display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: baseline; padding: 13px 0; border-bottom: 1px solid var(--rule); }
+.fw .what { color: var(--ink); font-weight: 500; }
+.fw .how { grid-column: 1 / -1; color: var(--mute); font-size: 0.92rem; line-height: 1.5; text-wrap: pretty; }
+.fw .state { font: 500 0.72rem/1.4 var(--mono); color: var(--mute); white-space: nowrap; }
+.fw .state.tested { color: var(--ink-2); }
+.fw-note { max-width: 62rem; margin: 36px auto 0; color: var(--mute); font-size: 0.95rem; text-wrap: pretty; }
+.process-list { margin-top: 72px; }
+@media (min-width: 960px) {
+  #firmware { padding-top: 200px; }
+  .fw { grid-template-columns: 1fr 1fr; }
+  .tl { height: 170px; }
+}
+@media (max-width: 959px) {
+  .hero-mark { text-shadow: 0 0 30px var(--bg), 0 0 8px var(--bg); }
+  .keep-row { grid-template-columns: 92px 1fr; gap: 18px; }
+  .ph-dir { grid-column: span 4; }
+  .ph-dir figcaption { font-size: 0.64rem; line-height: 1.3; }
+  .fw li { grid-template-columns: 1fr; }
+  .fw .state { order: 3; }
+}
+.demo .legend { padding: 0 !important; background: none !important; }
+.feature .demo + .facts, .feature p + .facts { padding-top: 14px; }
+.ring-legend { padding: 0 !important; }
+.legend button[aria-pressed="true"] { background: rgb(217 174 90 / 0.1); color: var(--ink); }

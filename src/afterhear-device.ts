@@ -1,0 +1,478 @@
+// <afterhear-device>: Afterhear in 3D, driven by a few numbers.
+//
+//   device.progress = 0..1   0 apart, then it goes together layer by layer
+//   device.view = name       turns and frames the device for one section (VIEWS below)
+//   device.shift = 0..1      slides it into the left half (desktop) or the top (phone)
+//   device.lights = fn       how bright each LED is now (the model of the firmware's lights)
+//   device.press()           the KEEP key goes down
+//
+// The model (public/model/afterhear.glb) is in the board's frame: metres, x along the board
+// from the door wall, y up from the board's underside, z towards the front. It comes apart
+// the way it is built: the base with the cell in its cradle and the cradle lid, the board,
+// the light ring and the key, the shell with the two mics on its side walls, the port frame
+// with the door, the knob, and the four screws from below.
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
+import { LEDS, type Lights } from "./recorder";
+
+type Layer = "screws" | "base" | "cell" | "lid" | "board" | "bits" | "shell" | "mics" | "door" | "knob";
+function layerOf(name: string): Layer {
+  if (/^Screws/.test(name)) return "screws";
+  if (/^(Base|Feet|Tripod)/.test(name)) return "base";
+  if (/^Cell/.test(name)) return "cell";
+  if (/^Lid/.test(name)) return "lid";
+  if (/^(Ring|Key|Gain_pipe)/.test(name)) return "bits";
+  if (/^(Mics|Mic_gaskets|Vents)/.test(name)) return "mics"; // they sit on the shell's side walls and move with it
+  if (/^(Shell|Inserts|Magnets_shell|Pwr_slider)/.test(name)) return "shell";
+  if (/^(Frame|Door|Pin|Magnets_door)/.test(name)) return "door";
+  if (/^Knob/.test(name)) return "knob";
+  return "board"; // the board, its parts and the card
+}
+// how far each layer stands from its place while the device is apart, in mm: up, and for the
+// door also out of its wall
+const APART: Record<Layer, [number, number]> = {
+  screws: [0, -20], base: [0, 0], cell: [0, 16], lid: [0, 28], board: [0, 44],
+  bits: [0, 60], shell: [0, 82], mics: [0, 82], door: [-18, 82], knob: [0, 98],
+};
+// together: one layer at a time, from the base up, then the screws from below
+const ORDER: Layer[] = ["cell", "lid", "board", "bits", "shell", "door", "knob", "screws"];
+const PRESS = 0.5; // mm the KEEP key goes down
+const RING_R = 16; // the 12 LEDs sit on a 16 mm circle round the KEEP switch
+const C: [number, number, number] = [36, -2, 36]; // the middle of the device, mm
+
+export type View = {
+  tilt: number; yaw: number; zoom: number; focus: [number, number, number];
+  open?: number; // 0 together, 1 apart again
+  fade?: Partial<Record<Layer, number>>; // layers that step back, 0 gone
+};
+// tilt turns the top toward you (pi/2: straight down onto the top face, negative: from below),
+// yaw turns it on the table (0: the front wall faces you, +pi/2: the door wall, -pi/2: the
+// right wall with the power slider). focus is a point in mm.
+const INSIDE = { shell: 0, mics: 0, door: 0, knob: 0, bits: 0 };
+export const VIEWS: Record<string, View> = {
+  hero: { tilt: 0.62, yaw: -0.5, zoom: 1, focus: C },
+  idea: { tilt: 0.95, yaw: -0.25, zoom: 1.02, focus: C },
+  keep: { tilt: 1.28, yaw: 0, zoom: 1.08, focus: [36, 8, 36] },
+  roll: { tilt: 1.15, yaw: 0.35, zoom: 1.5, focus: [36, 10, 36] },
+  mics: { tilt: 0.6, yaw: Math.PI - 0.38, zoom: 1.0, focus: [36, 0, 30], fade: { shell: 0.22, door: 0.22, bits: 0.5, knob: 0.4 } },
+  paths: { tilt: 1.25, yaw: -0.5, zoom: 2.1, focus: [56, 2, 36], fade: INSIDE },
+  board: { tilt: 1.02, yaw: 0.3, zoom: 1.12, focus: [36, 2, 36], fade: INSIDE },
+  art: { tilt: -1.12, yaw: Math.PI + 0.25, zoom: 1.3, focus: [36, 0, 36], fade: { ...INSIDE, base: 0, cell: 0, lid: 0, screws: 0 } },
+  power: { tilt: 0.36, yaw: 0.6, zoom: 1, focus: C, open: 1 },
+  case: { tilt: 0.42, yaw: 0.95, zoom: 1.02, focus: C },
+  lights: { tilt: 1.2, yaw: 0, zoom: 1.35, focus: [36, 10, 36] },
+  spin: { tilt: 0.5, yaw: -0.5, zoom: 0.86, focus: C },
+};
+
+const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const span = (p: number, a: number, b: number) => clamp((p - a) / (b - a));
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+const land = (t: number) => 1 - Math.pow(1 - easeInOut(t), 1.6);
+const P_ASM: [number, number] = [0.04, 0.72];
+const P_TURN: [number, number] = [0.55, 0.92];
+
+const _q = new THREE.Quaternion();
+const _q2 = new THREE.Quaternion();
+const _e = new THREE.Euler();
+const X = new THREE.Vector3(1, 0, 0), Y = new THREE.Vector3(0, 1, 0);
+
+type Part = {
+  obj: THREE.Object3D; // a pivot group at the part's centre
+  name: string;
+  layer: Layer;
+  home: THREE.Vector3;
+  lo: number;
+  hi: number;
+  spin: number; // turns about its own axis while apart (screws, knob)
+  window: [number, number];
+  mats: THREE.Material[];
+};
+
+export class AfterhearDevice extends HTMLElement {
+  private renderer: THREE.WebGLRenderer | null = null;
+  private scene = new THREE.Scene();
+  private camera = new THREE.PerspectiveCamera(26, 1, 1, 5000);
+  private pivot = new THREE.Group();
+  private model = new THREE.Group();
+  private parts: Part[] = [];
+  private glow: THREE.MeshBasicMaterial[] = [];
+  private ringMat: THREE.MeshPhysicalMaterial | null = null;
+  private key!: THREE.DirectionalLight;
+  private _progress = 0;
+  private _shift = 0;
+  private shiftNow = 0;
+  private viewNow: View = { ...VIEWS.hero, focus: [...VIEWS.hero.focus] };
+  private viewTarget: View = VIEWS.hero;
+  private openNow = 0;
+  private fadeNow: Record<Layer, number> = { screws: 1, base: 1, cell: 1, lid: 1, board: 1, bits: 1, shell: 1, mics: 1, door: 1, knob: 1 };
+  private pressNow = 0;
+  private pressTarget = 0;
+  private pointer = new THREE.Vector2();
+  private pointerNow = new THREE.Vector2();
+  private visible = true;
+  private dirty = true;
+  private t0 = performance.now();
+  private rAssembled = 60;
+  private portrait = false;
+  private lightSig = 0;
+  lights: (() => Lights) | null = null;
+  ready: Promise<void>;
+  private resolveReady!: () => void;
+
+  constructor() {
+    super();
+    this.ready = new Promise((r) => (this.resolveReady = r));
+  }
+
+  set progress(v: number) {
+    const p = clamp(v);
+    if (p !== this._progress) {
+      this._progress = p;
+      this.dirty = true;
+    }
+  }
+  get progress() {
+    return this._progress;
+  }
+  set shift(v: number) {
+    this._shift = clamp(v);
+    this.dirty = true;
+  }
+  set view(name: string) {
+    this.viewTarget = VIEWS[name] ?? VIEWS.idea;
+    this.dirty = true;
+  }
+  press() {
+    this.pressTarget = 1;
+    this.dirty = true;
+    setTimeout(() => ((this.pressTarget = 0), (this.dirty = true)), 140);
+  }
+
+  connectedCallback() {
+    if (this.renderer) return;
+    const canvas = document.createElement("canvas");
+    canvas.setAttribute("aria-hidden", "true");
+    this.appendChild(canvas);
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+    } catch {
+      this.classList.add("no-webgl");
+      this.dispatchEvent(new Event("nowebgl"));
+      return;
+    }
+    this.renderer = renderer;
+    const touch = matchMedia("(pointer: coarse)").matches;
+    renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.75 : 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.05;
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.setClearColor(0x000000, 0);
+
+    const pmrem = new THREE.PMREMGenerator(renderer);
+    this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture;
+    this.scene.environmentIntensity = 0.62;
+    const key = (this.key = new THREE.DirectionalLight(0xfff4e6, 2.2));
+    key.position.set(-160, 260, 220);
+    const rim = new THREE.DirectionalLight(0xffd9a0, 1.2);
+    rim.position.set(240, 60, -260);
+    const fill = new THREE.HemisphereLight(0xb0aaa0, 0x0a0908, 0.4);
+    this.scene.add(key, rim, fill, this.pivot);
+    this.pivot.add(this.model);
+
+    new ResizeObserver(() => this.resize()).observe(this);
+    new IntersectionObserver(([e]) => (this.visible = e.isIntersecting)).observe(this);
+    addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse") return;
+      this.pointer.set((e.clientX / innerWidth) * 2 - 1, (e.clientY / innerHeight) * 2 - 1);
+    });
+    this.load().catch((err) => {
+      console.error(err);
+      this.classList.add("no-webgl");
+      this.dispatchEvent(new Event("nowebgl"));
+    });
+    const loop = () => {
+      requestAnimationFrame(loop);
+      if (this.visible && this.style.opacity !== "0") this.frame();
+    };
+    requestAnimationFrame(loop);
+  }
+
+  private async load() {
+    const loader = new GLTFLoader();
+    loader.setMeshoptDecoder(MeshoptDecoder);
+    const gltf = await loader.loadAsync(`${import.meta.env.BASE_URL}model/afterhear.glb`);
+    const scene = gltf.scene;
+    scene.scale.setScalar(1000); // metres to mm
+    this.pivot.quaternion.identity();
+    this.pivot.position.set(0, 0, 0);
+    this.model.position.set(0, 0, 0);
+    this.model.add(scene);
+    this.pivot.updateMatrixWorld(true);
+
+    // each part hangs from a pivot at its own centre, in mm in the model frame
+    const windows = new Map<Layer, [number, number]>();
+    ORDER.forEach((l, k) => windows.set(l, [k / ORDER.length, Math.min(1, (k + 1.4) / ORDER.length)]));
+    for (const obj of [...scene.children]) {
+      const name = obj.name;
+      const layer = layerOf(name);
+      const mats = this.material(obj);
+      const box = new THREE.Box3().setFromObject(obj);
+      const pivot = new THREE.Group();
+      pivot.name = name;
+      box.getCenter(pivot.position);
+      this.model.add(pivot);
+      pivot.updateMatrixWorld(true);
+      pivot.attach(obj);
+      this.parts.push({
+        obj: pivot, name, layer, mats,
+        home: pivot.position.clone(),
+        lo: box.min.y, hi: box.max.y,
+        spin: /^Knob/.test(name) ? Math.PI * 1.5 : 0,
+        window: windows.get(layer === "mics" ? "shell" : layer) ?? [0, 0],
+      });
+    }
+    this.model.remove(scene);
+    this.addGlow();
+    this.rAssembled = 58; // half the diagonal of the 78 mm case, and a little air
+
+    try {
+      await this.renderer!.compileAsync(this.scene, this.camera);
+    } catch {
+      /* a frame compiles anything left */
+    }
+    this.dirty = true;
+    this.frame();
+    requestAnimationFrame(() => this.classList.add("ready"));
+    this.resolveReady();
+  }
+
+  // The case parts come without normals and with one grey: the page gives each its material.
+  // The board and its parts keep what KiCad and the texture painter gave them.
+  private material(obj: THREE.Object3D): THREE.Material[] {
+    const name = obj.name;
+    const asa = () => new THREE.MeshPhysicalMaterial({ color: 0xd9d7d0, roughness: 0.68, metalness: 0, sheen: 0.25, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff) });
+    const dark = () => new THREE.MeshPhysicalMaterial({ color: 0x1a1a1c, roughness: 0.6, metalness: 0 });
+    const steel = () => new THREE.MeshPhysicalMaterial({ color: 0x8d8d90, roughness: 0.34, metalness: 0.9 });
+    const brass = () => new THREE.MeshPhysicalMaterial({ color: 0xc9a25a, roughness: 0.32, metalness: 0.95 });
+    let pick: (() => THREE.Material) | null = null;
+    if (/^(Shell|Frame|Door|Base|Lid|Pwr_slider)/.test(name)) pick = asa;
+    else if (/^(Key|Knob)/.test(name)) pick = () => new THREE.MeshPhysicalMaterial({ color: 0x232325, roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.5 });
+    else if (/^(Ring|Gain_pipe)/.test(name)) {
+      pick = () => {
+        const m = new THREE.MeshPhysicalMaterial({ color: 0xf1ecdf, roughness: 0.42, metalness: 0, emissive: new THREE.Color(0xffa826), emissiveIntensity: 0 });
+        if (/^Ring/.test(name)) this.ringMat = m;
+        return m;
+      };
+    } else if (/^(Screws|Pin|Jack)/.test(name)) pick = steel;
+    else if (/^(Inserts|Tripod)/.test(name)) pick = brass;
+    else if (/^Cell/.test(name)) pick = () => new THREE.MeshPhysicalMaterial({ color: 0x9a9da3, roughness: 0.36, metalness: 0.75 });
+    else if (/^(Feet|Mic_gaskets|Mic_cables|Keep_switch|Pwr_switch|Card|Vents)/.test(name)) pick = dark;
+    else if (/^Mics/.test(name)) pick = () => new THREE.MeshPhysicalMaterial({ color: 0xd9ae5a, roughness: 0.4, metalness: 0.6, emissive: new THREE.Color(0xd9ae5a), emissiveIntensity: 0.55 });
+    else if (/^Magnets/.test(name)) pick = steel;
+    else if (/^(Xiao|Encoder)/.test(name)) pick = () => new THREE.MeshPhysicalMaterial({ color: 0xa9a9a6, roughness: 0.38, metalness: 0.85 });
+    const out: THREE.Material[] = [];
+    obj.traverse((o) => {
+      const mesh = o as THREE.Mesh;
+      if (!mesh.isMesh) return;
+      const g = mesh.geometry as THREE.BufferGeometry;
+      if (!g.getAttribute("normal")) mesh.geometry = toCreasedNormals(g, THREE.MathUtils.degToRad(34));
+      if (pick) mesh.material = pick();
+      const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+      for (const mm of mats) {
+        const s = mm as THREE.MeshStandardMaterial;
+        if (s.map) {
+          s.map.anisotropy = 8;
+          s.envMapIntensity = 0.85;
+        }
+        out.push(mm);
+      }
+    });
+    return out;
+  }
+
+  // a soft halo over each LED: the 12 of the ring on the frosted light ring, CLIP and RADIO
+  // on their two light pipes
+  private addGlow() {
+    const g = document.createElement("canvas");
+    g.width = g.height = 128;
+    const c = g.getContext("2d")!;
+    const grad = c.createRadialGradient(64, 64, 3, 64, 64, 64);
+    grad.addColorStop(0, "rgba(255,255,255,1)");
+    grad.addColorStop(0.3, "rgba(255,255,255,0.75)");
+    grad.addColorStop(0.6, "rgba(255,255,255,0.22)");
+    grad.addColorStop(1, "rgba(255,255,255,0)");
+    c.fillStyle = grad;
+    c.fillRect(0, 0, 128, 128);
+    const tex = new THREE.CanvasTexture(g);
+    const ring = this.parts.find((p) => p.name === "Ring");
+    const pipe = this.parts.find((p) => p.name === "Gain_pipe");
+    const add = (host: Part | undefined, x: number, y: number, z: number, size: number, red = false) => {
+      // laid over, not added: on a light case an added glow would only go white
+      const m = new THREE.MeshBasicMaterial({ map: tex, color: red ? 0xff4a36 : 0xffa51f, opacity: 0, transparent: true, depthWrite: false, toneMapped: false });
+      this.glow.push(m);
+      if (!host) return;
+      const plane = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m);
+      plane.rotation.x = -Math.PI / 2;
+      plane.position.set(x - host.home.x, y - host.home.y, z - host.home.z);
+      plane.renderOrder = 3;
+      host.obj.add(plane);
+    };
+    // LED 0 at 12 o'clock (the rear), then clockwise as you look down on the top
+    for (let i = 0; i < LEDS; i++) {
+      const a = (i / LEDS) * Math.PI * 2;
+      add(ring, 36 + Math.sin(a) * RING_R, 10.96, 36 - Math.cos(a) * RING_R, 7.4);
+    }
+    add(pipe, 58, 10.96, 24, 4.4, true); // CLIP
+    add(pipe, 58, 10.96, 27, 4.4); // RADIO
+  }
+
+  private resize() {
+    if (!this.renderer) return;
+    const w = this.clientWidth || innerWidth;
+    const h = this.clientHeight || innerHeight;
+    this.renderer.setSize(w, h, false);
+    this.camera.aspect = w / h;
+    this.portrait = w / h < 1;
+    this.camera.updateProjectionMatrix();
+    this.dirty = true;
+    this.frame();
+  }
+
+  private frame() {
+    if (!this.renderer) return;
+    const now = performance.now();
+    const t = (now - this.t0) / 1000;
+    const p = this._progress;
+    const turn = easeInOut(span(p, ...P_TURN));
+
+    // ease the view, the key and the fades toward their targets
+    const k = 0.075;
+    const v = this.viewNow, tv = this.viewTarget;
+    let moving = false;
+    const ease = (a: number, b: number, kk = k) => {
+      const d = b - a;
+      if (Math.abs(d) > 1e-4) moving = true;
+      return a + d * kk;
+    };
+    v.tilt = ease(v.tilt, tv.tilt);
+    v.yaw = ease(v.yaw, tv.yaw);
+    v.zoom = ease(v.zoom, tv.zoom);
+    for (let i = 0; i < 3; i++) v.focus[i] = ease(v.focus[i], tv.focus[i]);
+    this.pressNow = ease(this.pressNow, this.pressTarget, 0.45);
+    this.shiftNow = ease(this.shiftNow, this._shift, 0.08);
+    this.openNow = ease(this.openNow, (tv.open ?? 0) * turn, 0.06);
+    // a section may take the device apart again
+    const asm = Math.min(span(p, ...P_ASM), 1 - this.openNow);
+
+    // parts: fly home in their windows
+    let lowNow = Infinity, highNow = -Infinity;
+    for (const part of this.parts) {
+      const [w0, w1] = part.window;
+      const [ox, oy] = APART[part.layer];
+      const kk = ox || oy ? land(span(asm, w0, w1)) : 1;
+      const apart = 1 - kk;
+      part.obj.position.copy(part.home);
+      part.obj.position.x += ox * apart * apart;
+      part.obj.position.y += oy * apart;
+      lowNow = Math.min(lowNow, part.lo + oy * apart);
+      highNow = Math.max(highNow, part.hi + oy * apart);
+      if (part.name === "Key") part.obj.position.y -= this.pressNow * PRESS;
+      part.obj.rotation.y = part.spin * apart * apart;
+      // layers that step back for this section
+      const f = (this.fadeNow[part.layer] = ease(this.fadeNow[part.layer], 1 + ((tv.fade?.[part.layer] ?? 1) - 1) * turn, 0.09));
+      const gone = f < 0.02;
+      if (part.obj.visible === gone) part.obj.visible = !gone;
+      for (const m of part.mats) {
+        const see = f < 0.995;
+        if (m.transparent !== see) {
+          m.transparent = see;
+          m.depthWrite = !see;
+          m.needsUpdate = true;
+        }
+        m.opacity = f;
+      }
+    }
+    if (!this.parts.length) lowNow = highNow = 0;
+
+    // the stack: centred on the focus point once together, on its own middle while apart
+    const apartK = 1 - asm;
+    const fx = v.focus[0], fz = v.focus[2];
+    const fy = v.focus[1] * (1 - apartK) + ((lowNow + highNow) / 2) * apartK;
+    const stackR = Math.max(this.rAssembled, (highNow - lowNow) / 2 + 14);
+
+    // orientation: hero while apart, turning to the section's view
+    const idle = 1 - span(p, 0, 0.3);
+    this.pointerNow.lerp(this.pointer, 0.05);
+    if (this.pointerNow.distanceTo(this.pointer) > 0.0005) moving = true;
+    const heroTilt = VIEWS.hero.tilt, heroYaw = VIEWS.hero.yaw;
+    const tilt = heroTilt + (v.tilt - heroTilt) * turn;
+    const yawSpin = this.viewTarget === VIEWS.spin ? t * 0.25 : 0;
+    const yaw = heroYaw + (v.yaw - heroYaw) * turn + yawSpin;
+    if (yawSpin) moving = true;
+    const drift = _q2.setFromEuler(
+      _e.set(Math.sin(t * 0.35) * 0.05 * idle + this.pointerNow.y * 0.05, Math.sin(t * 0.22) * 0.12 * idle + this.pointerNow.x * 0.08, 0),
+    );
+    this.pivot.quaternion.setFromAxisAngle(X, tilt).multiply(_q.setFromAxisAngle(Y, yaw)).premultiply(drift);
+    this.model.position.set(-fx, -fy, -fz);
+    this.pivot.position.y = Math.sin(t * 0.6) * 1.2 * idle;
+
+    // camera: fit the stack, then come in by the view's zoom
+    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
+    const fitAspect = this.camera.aspect * (this.portrait ? 1 : 1 - 0.5 * this.shiftNow);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * fitAspect);
+    const room = this.portrait ? 1.12 : 1.22;
+    // a phone shows the whole device above the words: half the zoom
+    const zoom = 1 + (v.zoom - 1) * turn * (this.portrait ? 0.5 : 1);
+    const dist = ((stackR * room) / Math.sin(Math.min(vFov, hFov) / 2)) / zoom;
+    this.camera.position.set(0, 0, dist);
+    this.camera.lookAt(0, 0, 0);
+
+    // room for the words: to the right in the hero on a wide screen, the left half in the
+    // sections (desktop), the top of the screen in the sections (phone)
+    const w = this.renderer.domElement.width;
+    const h = this.renderer.domElement.height;
+    const heroRoom = 1 - easeInOut(clamp(span(p, ...P_ASM) * 1.5));
+    const s = this.shiftNow;
+    const offX = this.portrait ? 0 : w * 0.25 * s - w * 0.14 * heroRoom * (1 - s);
+    const offY = this.portrait ? h * 0.17 * heroRoom * (1 - s) + h * 0.27 * s : 0;
+    if (Math.abs(offX) > 0.5 || Math.abs(offY) > 0.5) this.camera.setViewOffset(w, h, offX, offY, w, h);
+    else this.camera.clearViewOffset();
+
+    // looking straight onto the light top face, the room and the key light would wash it out
+    const onto = span(Math.abs(tilt), 0.6, 1.57);
+    this.scene.environmentIntensity = 0.62 - 0.3 * onto;
+    this.key.intensity = 2.2 - 1.1 * onto;
+
+    // the LEDs: amber on the ring and RADIO, red on CLIP
+    const l = this.lights?.();
+    const bitsSeen = this.fadeNow.bits;
+    let lit = 0;
+    if (l) {
+      for (let i = 0; i < LEDS; i++) {
+        if (this.glow[i]) this.glow[i].opacity = Math.pow(l.ring[i], 0.7) * bitsSeen;
+        lit += l.ring[i];
+      }
+      if (this.glow[LEDS]) this.glow[LEDS].opacity = l.clip * bitsSeen;
+      if (this.glow[LEDS + 1]) this.glow[LEDS + 1].opacity = l.radio * bitsSeen;
+      if (this.ringMat) this.ringMat.emissiveIntensity = 0.04 + 0.3 * Math.min(1, lit / LEDS);
+    }
+    // draw again only when a light changed
+    let sig = 0;
+    if (l) {
+      for (let i = 0; i < LEDS; i++) sig = sig * 31 + Math.round(l.ring[i] * 24);
+      sig = sig * 4 + Math.round(l.clip) * 2 + Math.round(l.radio);
+    }
+    if (sig !== this.lightSig) moving = true;
+    this.lightSig = sig;
+
+    if (!(moving || idle > 0 || this.dirty)) return;
+    this.dirty = false;
+    this.renderer.render(this.scene, this.camera);
+  }
+}
+
+customElements.define("afterhear-device", AfterhearDevice);
