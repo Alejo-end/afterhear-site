@@ -74,7 +74,7 @@ ScrollTrigger.create({
   onUpdate: (st) => (device.shift = st.progress),
 });
 ScrollTrigger.create({
-  trigger: "#firmware",
+  trigger: "#film",
   start: "top 85%",
   end: "top 25%",
   onUpdate: (st) => (device.style.opacity = String(Math.max(0, 1 - st.progress))),
@@ -249,3 +249,40 @@ if (reduce) {
   setInterval(() => (rec.tick(), once()), 1000);
   once();
 } else requestAnimationFrame(tick);
+
+// ---- the film: muted while it is on the screen, sound only on a press ----------------------
+const film = $<HTMLVideoElement>("#film-video");
+const playBtn = $<HTMLButtonElement>("[data-film-play]");
+const soundBtn = $<HTMLButtonElement>("[data-film-sound]");
+let filmInView = false, filmStopped = reduce; // a press of Pause wins over the scroll
+const showFilm = () => {
+  playBtn.textContent = film.paused ? "Play" : "Pause";
+  playBtn.setAttribute("aria-pressed", String(!film.paused));
+  soundBtn.textContent = film.muted ? "Sound on" : "Sound off";
+  soundBtn.setAttribute("aria-pressed", String(!film.muted));
+};
+const playFilm = () => film.play().catch(() => showFilm());
+["play", "pause", "volumechange"].forEach((e) => film.addEventListener(e, showFilm));
+new IntersectionObserver(
+  ([e]) => {
+    filmInView = e.isIntersecting;
+    if (!filmInView) film.pause();
+    else if (!filmStopped) playFilm();
+  },
+  { threshold: 0.4 },
+).observe(film);
+function togglePlay() {
+  filmStopped = !film.paused;
+  if (filmStopped) film.pause();
+  else playFilm();
+}
+playBtn.addEventListener("click", togglePlay);
+film.addEventListener("click", togglePlay);
+soundBtn.addEventListener("click", () => {
+  film.muted = !film.muted;
+  if (!film.muted && film.paused) {
+    filmStopped = false;
+    playFilm();
+  }
+});
+showFilm();

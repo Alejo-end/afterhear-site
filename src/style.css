@@ -319,3 +319,29 @@ main { position: relative; z-index: 1; }
 .feature .demo + .facts, .feature p + .facts { padding-top: 14px; }
 .ring-legend { padding: 0 !important; }
 .legend button[aria-pressed="true"] { background: rgb(217 174 90 / 0.1); color: var(--ink); }
+
+/* ---- the film -------------------------------------------------------------------- */
+#film { padding-top: 120px; padding-bottom: 40px; }
+.film { margin: 0 auto; max-width: 1100px; display: grid; gap: 16px; }
+.film-frame { position: relative; border-radius: 14px; overflow: hidden; background: #000; box-shadow: inset 0 0 0 1px var(--rule), 0 40px 80px -40px rgb(0 0 0 / 0.9); }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; cursor: pointer; }
+.film-bar { position: absolute; left: 14px; bottom: 14px; display: flex; gap: 8px; }
+.film-btn {
+  height: 34px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
+  background: rgb(11 10 9 / 0.72); color: var(--ink); font: 600 0.8rem/1 var(--sans); letter-spacing: 0.02em;
+  box-shadow: inset 0 0 0 1px var(--rule-2); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background 0.2s, color 0.2s;
+}
+.film-btn:hover { background: rgb(11 10 9 / 0.9); }
+.film-btn[data-film-sound][aria-pressed="false"] { background: var(--gold); color: #171003; box-shadow: none; }
+.film figcaption { font: 400 0.74rem/1.5 var(--mono); color: var(--faint); text-align: center; text-wrap: pretty; }
+.film-link { color: var(--gold); font: 500 0.75rem/1 var(--mono); text-decoration: none; }
+.film-link:hover { color: var(--gold-hi); }
+@media (min-width: 960px) {
+  #film { padding-top: 200px; }
+  .film-bar { left: 20px; bottom: 20px; }
+}
+@media (max-width: 959px) {
+  .film-bar { left: 8px; bottom: 8px; gap: 6px; }
+  .film-btn { height: 28px; padding: 0 12px; font-size: 0.72rem; }
+}

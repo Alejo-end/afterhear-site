@@ -36,7 +36,13 @@ npm run build      # the static site in dist/
   kicad-cli for the board and its parts, FreeCAD for the printed case, then
   `tools/board-tex.mjs` (the two faces of the board as textures, from KiCad's own layer
   plots) and `tools/assemble.mjs` (glTF-Transform, meshopt).
-- `public/img/` are KiCad's renders of the board, prepared with `tools/images.mjs`.
+- The board is revision C (`kicad_revc/` of the CAD project), with the contour lines of
+  Kallio, Helsinki, as its art. Set `BOARD_DIR` to build from another board folder.
+- `public/img/` are KiCad's renders of the board and the poster of the film, prepared with
+  `tools/images.mjs` from the CAD project folder.
+- `public/film/afterhear-kallio.mp4` is the web cut of the demo film (`docs/demo-video/`
+  of the CAD project). It plays muted while it is on the screen; sound comes on a press.
+- Relief in the board art and the film: National Land Survey of Finland, CC BY 4.0.
 
 ## Deploy
 
