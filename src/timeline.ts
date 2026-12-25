@@ -17,6 +17,8 @@ export function mountTimeline(canvas: HTMLCanvasElement, rec: Recorder) {
     font = getComputedStyle(canvas).fontFamily;
   };
   read();
+  // the style sheet can come after this script (WebKit runs modules early): read again once it is there
+  addEventListener("load", () => (read(), draw()));
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => (read(), draw()));
   let w = 0, h = 0, dpr = 1;
   const size = () => {
@@ -31,6 +33,8 @@ export function mountTimeline(canvas: HTMLCanvasElement, rec: Recorder) {
 
   function draw() {
     if (!w) return;
+    if (!col.faint) read();
+    if (!col.faint) return; // no style yet: an empty colour would throw in addColorStop
     const t = rec.now();
     rec.tick(t);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
