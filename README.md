@@ -72,6 +72,9 @@ To use a new render of the film (for example the one with the revision E case):
    sound" and its poster. Needs ffmpeg (libx264, libsvtav1), cwebp and avifenc.
 3. `npm run build`. The files get new hashed names, so no cache shows the old film.
 
+`media/film/` is not in git, so a new render does not grow the history by 40 MB. After a fresh
+clone, run step 2 before the first build. The live copy is on the `gh-pages` branch.
+
 ## Where the other assets come from
 
 - `public/model/afterhear.glb` is built from the CAD project, which is not public, by a

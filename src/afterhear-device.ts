@@ -20,7 +20,7 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { LEDS, type Lights } from "./recorder";
-import { FINISHES, ruleFor, type Finish, type Layer } from "./materials";
+import { DISPLAY, FINISHES, ruleFor, type Finish, type Layer } from "./materials";
 
 /** A point on a part: fractions of its box in the model frame (0 0 0 the low corner, 1 1 1 the high). */
 export type Anchor = { part: string; at: [number, number, number] };
@@ -291,8 +291,8 @@ export class AfterhearDevice extends HTMLElement {
     return out;
   }
 
-  // the display under the lens: its lit area (22.4 x 5.6 mm) in the middle of the lens, drawn by
-  // this.display. Only a model with a Lens and an Oled part has one.
+  // the display under the lens: its lit area (DISPLAY in materials.ts), drawn by this.display.
+  // Only a model with a Lens and an Oled part has one.
   private addScreen() {
     const lens = this.parts.find((p) => /^Lens/.test(p.name));
     const oled = this.parts.find((p) => /^Oled/.test(p.name));
@@ -306,10 +306,10 @@ export class AfterhearDevice extends HTMLElement {
     tex.anisotropy = 4;
     const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
     m.userData.opacity = 1;
-    const plane = new THREE.Mesh(new THREE.PlaneGeometry(22.38, 5.58), m);
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(DISPLAY.size[0], DISPLAY.size[1]), m);
     plane.rotation.x = -Math.PI / 2;
-    const c = lens.box.getCenter(new THREE.Vector3());
-    plane.position.set(c.x - oled.home.x, oled.box.max.y + 0.05 - oled.home.y, c.z - oled.home.z);
+    const [cx, cy, cz] = DISPLAY.centre;
+    plane.position.set(cx - oled.home.x, cy - oled.home.y, cz - oled.home.z);
     plane.renderOrder = 3;
     oled.obj.add(plane);
     oled.mats.push(m);

@@ -3,9 +3,11 @@
 // material of the GLB (the board and its parts, textured by KiCad). A new part in the GLB needs only
 // a line here.
 //
-// The Sculpted case (revision E): shell, port frame, door, base, cradle lid and the KEEP key in warm
-// white SLS nylon, matte. MARK, MODE, the knob and the power slider in a slightly cooler white ASA. A
-// smoked grey acrylic lens over the display, and the display lit with the level trace.
+// The Sculpted case (revision E): shell, port frame, door, base, cradle lid and the three keys in warm
+// white SLS nylon, matte. The knob and the power slider in a slightly cooler white ASA. A smoked
+// acrylic lens over the display, and the display lit with the level trace. Every case part comes
+// with one "Case" material in the GLB, so the finish is chosen by the part's name. Colors are sRGB
+// (the CAD values are linear: nylon 0.885 0.868 0.832, ASA 0.925 0.922 0.905, lens 0.012 0.013 0.015).
 
 export type Layer = "screws" | "base" | "cell" | "lid" | "board" | "bits" | "shell" | "mics" | "door" | "knob";
 
@@ -22,9 +24,9 @@ export type Finish = {
 };
 
 export const FINISHES = {
-  nylon: { color: 0xeee8dc, roughness: 0.88, sheen: 0.3 }, // warm white, sintered, matte
-  asa: { color: 0xe6e8e7, roughness: 0.58 }, // a little cooler and smoother than the nylon
-  lens: { color: 0x2b2c2e, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.04, opacity: 0.55 }, // smoked grey acrylic
+  nylon: { color: 0xf2f0eb, roughness: 0.88, sheen: 0.3 }, // warm white, sintered, matte
+  asa: { color: 0xf6f6f4, roughness: 0.58 }, // a little cooler and smoother than the nylon
+  lens: { color: 0x1d1e21, roughness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.08, opacity: 0.6 }, // smoked acrylic, the display shows through
   oled: { color: 0x060606, roughness: 0.35 }, // the glass of the display; the trace is drawn over it
   ring: { color: 0xf1ecdf, roughness: 0.42, emissive: 0xffa826, emissiveIntensity: 0 }, // frosted light ring
   dark: { color: 0x1a1a1c, roughness: 0.6 },
@@ -45,8 +47,7 @@ export const RULES: Rule[] = [
   { match: /^Tripod/, finish: "brass" },
   { match: /^Cell/, layer: "cell", finish: "cell" },
   { match: /^Lid/, layer: "lid", finish: "nylon" },
-  { match: /^(Key_mark|Key_mode)/, layer: "bits", finish: "asa" },
-  { match: /^Key/, layer: "bits", finish: "nylon" }, // the KEEP key
+  { match: /^Key/, layer: "bits", finish: "nylon" }, // KEEP, and MARK and MODE (Key_mark, Key_mode)
   { match: /^(Ring|Gain_pipe)/, layer: "bits", finish: "ring" },
   { match: /^(Mic_gaskets|Vents)/, layer: "mics", finish: "dark" },
   { match: /^Mics/, layer: "mics", finish: "mic" },
@@ -75,3 +76,6 @@ export function ruleFor(name: string): { layer: Layer; finish: FinishName | null
   }
   return { layer: layer ?? "board", finish: finish ?? null };
 }
+
+/** The lit area of the display, in mm in the model frame: its middle and its size along x and z. */
+export const DISPLAY = { centre: [35.8, 9.67, 63.9] as const, size: [22.38, 5.58] as const };

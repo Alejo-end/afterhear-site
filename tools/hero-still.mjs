@@ -29,7 +29,7 @@ for (const [name, s] of Object.entries(SHOTS)) {
   await page.addStyleTag({ content: 'html,body{background:transparent!important} main,.site-head,.hero-still{visibility:hidden!important} afterhear-device canvas{transition:none!important;opacity:1!important}' });
   await page.waitForTimeout(1500);
   const png = path.join(TMP, `${name}.png`);
-  await page.screenshot({ path: png, omitBackground: true });
+  await page.screenshot({ path: png, omitBackground: true, timeout: 180000 });
   execFileSync('avifenc', ['-q', '60', '-s', '6', png, path.join(OUT, `hero-${name}.avif`)], { stdio: 'ignore' });
   execFileSync('cwebp', ['-quiet', '-q', '80', '-alpha_q', '90', png, '-o', path.join(OUT, `hero-${name}.webp`)]);
   console.log(name, ['avif', 'webp'].map((e) => `${e} ${(fs.statSync(path.join(OUT, `hero-${name}.${e}`)).size / 1024).toFixed(0)} kB`).join(', '));
