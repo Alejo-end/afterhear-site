@@ -47,7 +47,7 @@
               The last 25 seconds stay in memory. Nothing goes to the card until you press KEEP.
             </p>
             <p class="note" data-view="lights" data-anchor="Ring" data-at="0.5,1,0.04">
-              <span class="lead">Twelve amber lights round the key.</span>
+              <span class="lead">Twelve lights round the key.</span>
               They show what it is doing. MARK sets a marker, MODE opens the menu, the knob sets the volume.
             </p>
             <p class="note" data-view="mics" data-anchor="Mics" data-at="0,0.5,0.5">
@@ -95,28 +95,37 @@
       <section id="try" class="wide" aria-labelledby="try-title">
         <div class="try-text">
           <h2 id="try-title">Try KEEP</h2>
-          <p>The strip is the memory. Wait for a sound, then press KEEP. The 25 seconds before the press go into the take, and it goes on recording until you press again.</p>
+          <p>It always holds the last 25 seconds. Hear something, then press KEEP: the take starts 25 seconds back and runs until you press again.</p>
         </div>
         <div class="demo" id="demo">
-          <canvas class="tl" role="img" aria-label="A strip of sound that moves to the left. The last 25 seconds are bright: that is the memory. Older sound fades out. Sound in a kept take turns amber."></canvas>
-          <div class="keep-row">
-            <div class="ring-host" data-ring="demo"></div>
-            <div class="keep-side">
-              <button type="button" class="btn keep-btn">KEEP</button>
-              <p class="status" aria-live="polite"></p>
-              <p class="count" aria-hidden="true">&nbsp;</p>
+          <figure class="strip">
+            <canvas class="tl" role="img" aria-label="The sound of the last half minute, moving to the left. The band on the right is the memory, the last 25 seconds. Older sound fades away. Kept sound turns purple."></canvas>
+          </figure>
+          <div class="key-row">
+            <div class="key-wrap">
+              <div class="ring-host" data-ring="demo"></div>
+              <button type="button" class="key" aria-describedby="demo-line">KEEP</button>
+            </div>
+            <div class="state">
+              <p class="state-name" aria-hidden="true"><i></i><span>Listening</span></p>
+              <p class="state-line" id="demo-line" aria-hidden="true">&nbsp;</p>
+              <p class="vh" aria-live="polite" id="demo-live"></p>
             </div>
           </div>
-          <ol class="takes" aria-label="Kept takes"></ol>
-          <p class="fine">The sound here is made up, and nothing is recorded.</p>
+          <div class="takes-box">
+            <h3 class="takes-head"><span>Kept</span><span class="takes-n"></span></h3>
+            <ol class="takes" aria-label="Kept takes"></ol>
+            <p class="takes-empty">Nothing kept yet. Press KEEP after a sound.</p>
+          </div>
+          <p class="fine">The sound here is made up. Nothing is recorded.</p>
         </div>
         <div class="lights">
           <h3>What the lights say</h3>
-          <p class="sub">Press a line to see it on the ring.</p>
           <div class="lights-row">
             <div class="ring-host ring-legend" data-ring="legend"></div>
-            <ul class="legend" id="legend"></ul>
+            <p class="light-text" aria-live="polite"></p>
           </div>
+          <ul class="chips" id="legend" aria-label="Show a light"></ul>
         </div>
       </section>
 

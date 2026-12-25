@@ -16,8 +16,7 @@ const clamp = (x: number, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const scroller = new Scroller();
 const rec = new Recorder();
 
-// ---- the lights: the recorder's own, or the row of the legend that was pressed -------------
-let shown: { pattern: Pattern; since: number } | null = null;
+// ---- the lights of the device on the stage -----------------------------------------------
 let on = reduce; // the device is together and listens
 const DARK: Lights = { ring: new Array(12).fill(0), clip: 0, radio: 0 };
 // while the note about the lights shows, the ring runs a take, so the lights can be seen
@@ -156,111 +155,155 @@ if (wide.matches) $$<HTMLDetailsElement>("#specs details").forEach((d) => (d.ope
 // ---- the film -----------------------------------------------------------------------------------
 mountFilm(scroller, reduce);
 
-// ---- try KEEP: the strip of sound, the ring and the key --------------------------------------
+// ---- try KEEP: the strip of sound, the key in its ring, the takes --------------------------
 const drawStrip = mountTimeline($<HTMLCanvasElement>(".tl"), rec);
-const showDemoRing = mountRing($("[data-ring=demo]"));
+const showDemoRing = mountRing($("[data-ring=demo]"), { cap: false });
 const showLegendRing = mountRing($("[data-ring=legend]"), { extras: true });
-const status = $("#demo .status");
-const count = $(".count");
+const stateName = $(".state-name");
+const stateWord = $("span", stateName);
+const stateLine = $(".state-line");
+const live = $("#demo-live");
 const takes = $(".takes");
-const keepBtn = $<HTMLButtonElement>(".keep-btn");
+const takesN = $(".takes-n");
+const empty = $(".takes-empty");
+const keyBtn = $<HTMLButtonElement>(".key");
 const secs = (s: number) => `${s.toFixed(1)} s`;
 
-function statusText() {
+// a short tap you can feel: vibrate where there is one (Android); on an iPhone (iOS 18 and
+// later) the tap of a switch's label gives the system haptic
+let tapSwitch: HTMLLabelElement | null = null;
+function buzz() {
+  if ("vibrate" in navigator) return void navigator.vibrate(12);
+  if (!tapSwitch) {
+    tapSwitch = document.createElement("label");
+    tapSwitch.className = "vh";
+    tapSwitch.setAttribute("aria-hidden", "true");
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.setAttribute("switch", "");
+    input.tabIndex = -1;
+    tapSwitch.append(input);
+    $(".key-wrap").append(tapSwitch); // beside the key, so its focus never scrolls the page
+  }
+  tapSwitch.click();
+  keyBtn.focus({ preventScroll: true });
+}
+
+let lastWord = "", lastLine = "", lastTakes = "";
+function word() {
+  if (rec.state === "take") return rec.closing ? "Ending" : "Keeping";
+  if (rec.state === "ending") return "Saving";
+  return "Listening";
+}
+function line(t: number) {
   const open = rec.takes[rec.takes.length - 1];
-  if (rec.state === "take") return rec.closing ? "Post-roll. The take ends by itself." : "Keeping. Press KEEP again to end the take.";
-  if (rec.state === "ending") return `Writing take ${open.n} to the card.`;
-  return "Listening. Nothing is saved.";
+  if (rec.state === "take" && open) return `<b>${secs(open.press - open.start)}</b> of the past, <b>${secs(t - open.press)}</b> since. Press again to end.`;
+  if (rec.state === "ending" && open) return `Take ${open.n} goes to the card.`;
+  return `The last <b>${Math.round(rec.fill(t))} s</b> are in memory. Nothing is saved.`;
 }
-function renderTakes() {
-  takes.replaceChildren(
-    ...[...rec.takes].reverse().filter((k) => k.end !== null).map((k) => {
-      const li = document.createElement("li");
-      const before = k.press - k.start, after = Math.max(0, k.end! - k.press);
-      const name = document.createElement("span");
-      name.className = "name";
-      name.textContent = k.name;
-      const len = document.createElement("span");
-      len.className = "len";
-      len.textContent = `${secs(k.end! - k.start)}: ${secs(Math.min(before, k.end! - k.start))} before the press, ${secs(after)} after`;
-      li.append(name, len);
-      return li;
-    }),
-  );
+function takeRow(k: (typeof rec.takes)[number], t: number) {
+  const end = k.end ?? t;
+  const total = end - k.start, before = k.press - k.start, after = Math.max(0, end - k.press);
+  const li = document.createElement("li");
+  if (k.end === null) li.className = "open";
+  li.innerHTML = `<span class="t-name">Take ${k.n}</span><span class="t-len">${secs(total)}</span><span class="t-meta">${secs(before)} before the press, ${secs(after)} after</span><span class="t-bar" aria-hidden="true"><i class="past" style="width:${(100 * before) / total}%"></i><i class="after" style="width:${(100 * after) / total}%"></i></span>`;
+  return li;
 }
-function onChange() {
-  const text = statusText();
-  if (status.textContent !== text) status.textContent = text;
-  keepBtn.classList.toggle("on", rec.state === "take");
-  renderTakes();
+// the list: rebuilt only when what it shows changes (a running take, ten times a second)
+function renderTakes(t = rec.now()) {
+  const list = [...rec.takes].reverse();
+  const sig = list.map((k) => `${k.n}:${(k.end ?? t).toFixed(1)}${k.end === null ? "o" : ""}`).join();
+  if (sig === lastTakes) return;
+  const added = list.length && !lastTakes.startsWith(`${list[0].n}:`);
+  lastTakes = sig;
+  const rows = list.map((k) => takeRow(k, t));
+  if (!added) rows.forEach((r) => (r.style.animation = "none"));
+  takes.replaceChildren(...rows);
+  empty.hidden = list.length > 0;
+  const done = rec.takes.filter((k) => k.end !== null).length;
+  takesN.textContent = done ? `${done}` : "";
 }
-rec.addEventListener("change", onChange);
-onChange();
-keepBtn.addEventListener("click", () => {
-  shown = null;
-  markLegend(null);
+function renderState(t = rec.now()) {
+  const w = word();
+  if (w !== lastWord) {
+    lastWord = w;
+    stateWord.textContent = w;
+    stateName.classList.toggle("on", rec.state === "take");
+    keyBtn.classList.toggle("on", rec.state === "take");
+    keyBtn.setAttribute("aria-pressed", String(rec.state === "take"));
+  }
+  const l = line(t);
+  if (l !== lastLine) stateLine.innerHTML = lastLine = l;
+}
+function announce() {
+  const open = rec.takes[rec.takes.length - 1];
+  if (rec.state === "listening") return; // the saved take stays the last thing said
+  live.textContent =
+    rec.state === "take" ? `Keeping. The take holds the ${Math.round(open.press - open.start)} seconds before the press and goes on until you press KEEP again.`
+    : rec.state === "ending" ? `Take ${open.n} saved, ${secs(open.end! - open.start)}.`
+    : "Listening.";
+}
+rec.addEventListener("change", () => (renderState(), renderTakes(), announce()));
+renderState();
+renderTakes();
+keyBtn.addEventListener("pointerdown", () => keyBtn.classList.add("down"));
+for (const ev of ["pointerup", "pointercancel", "pointerleave"]) keyBtn.addEventListener(ev, () => keyBtn.classList.remove("down"));
+let touch = false;
+keyBtn.addEventListener("pointerdown", (e) => (touch = e.pointerType === "touch"));
+keyBtn.addEventListener("click", () => {
+  if (touch) buzz();
+  keyBtn.classList.remove("hit");
+  void keyBtn.offsetWidth; // start the ripple again
+  keyBtn.classList.add("hit");
   device?.press();
   rec.keep();
 });
 
-// ---- the legend of the lights ----------------------------------------------------------------
+// ---- the legend of the lights: one ring, one line, a row of states ---------------------------
 const legend = $("#legend");
+const lightText = $(".light-text");
+let shown: { pattern: Pattern; since: number } = { pattern: "take", since: performance.now() };
 for (const row of LIGHTS) {
   const li = document.createElement("li");
   const b = document.createElement("button");
   b.type = "button";
   b.dataset.pattern = row.pattern;
-  b.setAttribute("aria-pressed", "false");
-  const sw = document.createElement("span");
-  sw.className = "sw";
-  sw.style.color = row.pattern === "clip" ? "var(--red)" : "var(--amber)";
-  sw.style.background = "currentColor";
-  const text = document.createElement("span");
-  text.textContent = row.text;
-  b.append(sw, text);
-  b.addEventListener("click", () => {
-    shown = { pattern: row.pattern, since: performance.now() };
-    markLegend(row.pattern);
-  });
+  if (row.pattern === "clip" || row.pattern === "radio") {
+    const sw = document.createElement("span");
+    sw.className = "sw";
+    sw.style.color = row.pattern === "clip" ? "var(--red)" : "var(--radio)";
+    b.append(sw);
+  }
+  b.append(row.label);
+  b.addEventListener("click", () => pick(row.pattern));
   li.appendChild(b);
   legend.appendChild(li);
 }
-function markLegend(p: Pattern | null) {
+function pick(p: Pattern) {
+  shown = { pattern: p, since: performance.now() };
   $$<HTMLButtonElement>("#legend button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.pattern === p)));
+  lightText.textContent = LIGHTS.find((r) => r.pattern === p)!.text;
 }
-function legendLights(): Lights {
-  if (shown) {
-    const s = (performance.now() - shown.since) / 1000;
-    if (s < 9) return pattern(shown.pattern, s, rec.now());
-    shown = null;
-    markLegend(null);
-  }
-  return rec.lights();
-}
+pick("take");
+const legendLights = (): Lights => pattern(shown.pattern, (performance.now() - shown.since) / 1000, rec.now());
 
 // ---- one clock for the small drawings: they run only while they are on the screen -----------
 const seen = new Set<Element>();
 const watch = new IntersectionObserver((es) => es.forEach((e) => (e.isIntersecting ? seen.add(e.target) : seen.delete(e.target))));
 const strip = $(".tl"), demoRing = $("[data-ring=demo]"), legendRing = $("[data-ring=legend]");
-[strip, demoRing, legendRing].forEach((e) => watch.observe(e));
-let lastCount = "";
+[strip, demoRing, legendRing, $(".takes-box")].forEach((e) => watch.observe(e));
 function tick() {
   requestAnimationFrame(tick);
   if (document.hidden) return;
   rec.tick();
   if (seen.has(strip)) drawStrip();
-  if (seen.has(demoRing)) {
-    showDemoRing(rec.lights());
-    const open = rec.takes[rec.takes.length - 1];
-    const t = rec.now();
-    const text = rec.state === "take" && open ? `${secs(open.press - open.start)} of the past, ${secs(t - open.press)} since the press` : `${Math.round(rec.fill(t))} s of the past in memory`;
-    if (text !== lastCount) count.textContent = lastCount = text;
-  }
+  if (seen.has(demoRing)) (showDemoRing(rec.lights()), renderState());
+  if (seen.has($(".takes-box")) && rec.state === "take") renderTakes();
   if (seen.has(legendRing)) showLegendRing(legendLights());
 }
 if (reduce) {
   // no running strip: draw it once a second, and after each press
-  const once = () => (drawStrip(), showDemoRing(rec.lights()), showLegendRing(legendLights()));
+  const once = () => (drawStrip(), showDemoRing(rec.lights()), showLegendRing(legendLights()), renderState(), renderTakes());
   rec.addEventListener("change", once);
   legend.addEventListener("click", once);
   setInterval(() => (rec.tick(), once()), 1000);

@@ -1,6 +1,6 @@
 /* Afterhear. The device sets the room: the warm white of its sintered nylon case is the ground, the
-   smoked grey of its feet and its acrylic is the ink, and the amber of its light ring is the one accent, used only
-   where something is lit or live. The dark scheme is that smoked grey, not black.
+   smoked grey of its feet and its acrylic is the ink, and one purple is the accent: the links, the keys, the kept sound and the
+   lit points. The light ring is drawn as its LEDs look through the frosted top: a soft violet glow. The dark scheme is that smoked grey, not black.
    Written for a phone first; wider screens add to it. The faces are in fonts.css. */
 @import "./fonts.css";
 
@@ -11,8 +11,17 @@
   --ink-2: #44454a;
   --mute: #5f5f63;
   --faint: #6a6a6d;
-  --amber: #f39a1e;     /* the light ring, lit */
-  --amber-ink: #8f4a00; /* amber for small words on the ground */
+  /* the accent, defined once: UI and words (5.4:1 on the ground), and a deeper one for small words */
+  --accent: #6a4c9c;
+  --accent-ink: #5b3f8c;
+  --accent-on: #f6f3fb;  /* words on an accent fill */
+  --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
+  /* the light ring as the eye sees it: a violet LED through white frosted nylon */
+  --led: #b67cf4;
+  --led-core: #efe4ff;
+  --led-off: rgb(34 35 39 / 0.1);
+  --radio: #f39a1e;      /* the RADIO light stays amber */
+  --mem: rgb(34 35 39 / 0.05); /* the memory band in the strip */
   --red: #d8412f;
   --rule: rgb(34 35 39 / 0.12);
   --rule-2: rgb(34 35 39 / 0.22);
@@ -34,8 +43,15 @@
     --ink-2: #c9c7c2;
     --mute: #a09f9b;
     --faint: #94938f;
-    --amber: #ffaa3d;
-    --amber-ink: #ffb655;
+    --accent: #b9a4e6;
+    --accent-ink: #c6b4ee;
+    --accent-on: #1b1c1f;
+    --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
+    --led: #c592ff;
+    --led-core: #f4ecff;
+    --led-off: rgb(237 234 228 / 0.1);
+    --radio: #ffaa3d;
+    --mem: rgb(237 234 228 / 0.05);
     --red: #ff6a57;
     --rule: rgb(237 234 228 / 0.1);
     --rule-2: rgb(237 234 228 / 0.2);
@@ -62,8 +78,8 @@ body {
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
 }
-a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; text-decoration-color: var(--amber); }
-:focus-visible { outline: 2px solid var(--amber); outline-offset: 3px; border-radius: 4px; }
+a { color: inherit; text-underline-offset: 0.22em; text-decoration-thickness: 1px; text-decoration-color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
 b { font-weight: 600; color: var(--ink); }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 h1, h2, h3 { font-family: var(--font-display); font-weight: 400; font-optical-sizing: auto; text-wrap: balance; }
@@ -126,7 +142,7 @@ main { position: relative; z-index: 1; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 26px; margin: 18px 0 0; max-width: 30rem; }
 .text-link, .cue { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; text-decoration: none; font: 600 0.95rem/1 var(--font-text); }
 .text-link { color: var(--ink); }
-.text-link::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px color-mix(in srgb, var(--amber) 22%, transparent); }
+.text-link::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent); }
 .text-link::after { content: "→"; transition: transform 0.2s; }
 .text-link:hover::after { transform: translateX(3px); }
 .cue { color: var(--mute); font-weight: 500; font-size: 0.86rem; }
@@ -144,8 +160,8 @@ main { position: relative; z-index: 1; }
 /* the leader: a hair line with one elbow, from the note to a lit point on the part */
 .leader { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; opacity: 0; }
 .leader polyline { fill: none; stroke: var(--ink); stroke-opacity: 0.45; stroke-width: 1; }
-.leader .led { fill: var(--amber); stroke: var(--bg-in); stroke-width: 1.5; }
-.leader .halo { fill: var(--amber); opacity: 0.22; }
+.leader .led { fill: var(--accent); stroke: var(--bg-in); stroke-width: 1.5; }
+.leader .halo { fill: var(--accent); opacity: 0.22; }
 
 /* ---- the film: a window onto it, on the page -------------------------------------- */
 #film { position: relative; z-index: 2; background: var(--bg); }
@@ -163,7 +179,7 @@ main { position: relative; z-index: 1; }
 .film-window.ready .film-canvas { opacity: 1; }
 .film-window.soft .film-canvas { filter: blur(6px); }
 .film-load { position: absolute; left: 18px; right: 18px; bottom: 14px; height: 2px; border-radius: 2px; background: rgb(255 255 255 / 0.12); transition: opacity 0.6s; z-index: 1; }
-.film-load i { position: absolute; inset: 0; background: var(--amber); transform-origin: left; transform: scaleX(0); border-radius: 2px; }
+.film-load i { position: absolute; inset: 0; background: var(--accent); transform-origin: left; transform: scaleX(0); border-radius: 2px; }
 .film-window.loaded .film-load { opacity: 0; }
 .film-text { display: grid; gap: 10px; min-width: 0; }
 .film-title { margin: 0; font: 600 0.78rem/1 var(--font-text); letter-spacing: 0.14em; text-transform: uppercase; color: var(--mute); }
@@ -175,11 +191,11 @@ main { position: relative; z-index: 1; }
 /* the chapters as lights, like the ring: the one now is lit, the ones before glow dim */
 .film-dots { display: flex; gap: 7px; margin: 0; padding: 0; list-style: none; }
 .film-dots li { width: 7px; height: 7px; border-radius: 50%; background: var(--rule-2); transition: background-color 0.3s, box-shadow 0.3s; }
-.film-dots li.past { background: color-mix(in srgb, var(--amber) 45%, var(--bg)); }
-.film-dots li.on { background: var(--amber); box-shadow: 0 0 0 3px color-mix(in srgb, var(--amber) 25%, transparent); }
+.film-dots li.past { background: color-mix(in srgb, var(--accent) 45%, var(--bg)); }
+.film-dots li.on { background: var(--accent); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 25%, transparent); }
 .film-sound { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 2px; border: 0; background: none; color: var(--ink); font: 600 0.9rem/1 var(--font-text); cursor: pointer; }
 .film-sound svg { width: 11px; height: 11px; fill: currentColor; }
-.film-sound:hover { text-decoration: underline; text-decoration-color: var(--amber); text-underline-offset: 0.3em; }
+.film-sound:hover { text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 0.3em; }
 .film-stills { list-style: none; margin: 0 auto; padding-top: 96px; display: grid; gap: 40px; }
 .film-stills figure { margin: 0; display: grid; gap: 14px; }
 .film-stills img { width: 100%; height: auto; display: block; border-radius: var(--r); background: var(--film-ground); }
@@ -194,46 +210,85 @@ main { position: relative; z-index: 1; }
 .credit-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: 0.86rem; line-height: 1.5; color: var(--mute); }
 .credit-list .role { color: var(--ink-2); font-weight: 600; }
 .credit-list a { color: inherit; text-decoration-color: var(--rule-2); }
-.credit-list a:hover { color: var(--ink); text-decoration-color: var(--amber); }
+.credit-list a:hover { color: var(--ink); text-decoration-color: var(--accent); }
 
-/* ---- try KEEP ------------------------------------------------------------------------ */
-#try { padding-top: 104px; padding-bottom: 24px; display: grid; gap: 34px; }
+/* ---- try KEEP: the strip of the memory, the key in its ring, the takes ------------------ */
+#try { padding-top: 104px; padding-bottom: 24px; display: grid; gap: 30px; }
 .try-text h2, .sec-head h2, #order h2 { margin: 0; font-size: clamp(38px, 10vw, 66px); line-height: 1; letter-spacing: -0.022em; }
-.try-text p { margin: 14px 0 0; max-width: var(--measure); color: var(--ink-2); text-wrap: pretty; }
-.demo { display: grid; gap: 20px; }
-.tl { display: block; width: 100%; height: 150px; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); }
-.keep-row { display: grid; grid-template-columns: 96px 1fr; gap: 20px; align-items: center; }
-.keep-side { display: grid; gap: 8px; justify-items: start; min-width: 0; }
-.keep-btn { min-width: 128px; letter-spacing: 0.1em; }
-.keep-btn.on { background: var(--amber); color: #1b1c1f; box-shadow: 0 0 34px -6px color-mix(in srgb, var(--amber) 80%, transparent); }
-.status { margin: 0; font-size: 0.9rem; color: var(--ink-2); min-height: 1.55em; }
-.count { margin: 0; font: 500 0.84rem/1.4 var(--font-text); font-variant-numeric: tabular-nums; color: var(--mute); min-height: 1.4em; }
-.ring-host { line-height: 0; }
-.ring-svg { width: 100%; height: auto; display: block; overflow: visible; }
-.ring-svg .seat { fill: none; stroke: var(--rule-2); stroke-width: 0.5; }
-.ring-svg .cap { fill: var(--bg-in); stroke: var(--rule-2); stroke-width: 0.5; }
-.ring-svg .led { fill: var(--amber); }
-.ring-svg .led-off { fill: var(--rule); }
-.ring-svg .led.clip { fill: var(--red); }
-.ring-svg text { fill: var(--mute); font: 600 4.6px/1 var(--font-text); letter-spacing: 0.06em; }
-.takes { list-style: none; margin: 0; padding: 0; display: grid; }
-.takes:empty { display: none; }
-.takes li { display: grid; gap: 2px; padding: 10px 0; border-top: 1px solid var(--rule); }
-.takes .name { font: 500 0.84rem/1.4 var(--font-text); color: var(--amber-ink); overflow-wrap: anywhere; }
-.takes .len { font: 400 0.84rem/1.4 var(--font-text); color: var(--mute); font-variant-numeric: tabular-nums; }
-.fine { margin: 0; color: var(--faint); font-size: 0.8rem; text-wrap: pretty; }
-.lights h3 { margin: 0; font-size: 1.7rem; line-height: 1.1; }
-.lights .sub { margin: 6px 0 18px; color: var(--mute); font-size: 0.92rem; }
-.lights-row { display: grid; gap: 18px; }
-.ring-legend { width: 170px; }
-.legend { list-style: none; margin: 0; padding: 0; display: grid; }
-.legend li + li { border-top: 1px solid var(--rule); }
-.legend button {
-  display: grid; grid-template-columns: 16px 1fr; gap: 14px; align-items: center; width: 100%; min-height: 48px;
-  padding: 10px 6px; border: 0; background: transparent; color: var(--ink-2); font: inherit; font-size: 0.96rem; text-align: left; cursor: pointer; border-radius: 8px;
+.try-text p { margin: 14px 0 0; max-width: 26rem; color: var(--ink-2); font-size: 1.06rem; text-wrap: pretty; }
+.demo { display: grid; gap: 22px; min-width: 0; }
+.strip { margin: 0; padding: 14px 14px 6px; border-radius: 18px; background: var(--bg-in); box-shadow: inset 0 0 0 1px var(--rule); }
+.tl { display: block; width: 100%; height: 156px; }
+
+/* the key, as on the device: a round cap inside the twelve lights */
+.key-row { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 22px; align-items: center; }
+.key-wrap { position: relative; width: 172px; aspect-ratio: 1; }
+.key-wrap .ring-host { position: absolute; inset: 0; }
+.key {
+  position: absolute; left: 50%; top: 50%; width: 54%; aspect-ratio: 1; translate: -50% -50%;
+  display: grid; place-items: center; padding: 0; border: 0; border-radius: 50%; cursor: pointer;
+  background: radial-gradient(circle at 50% 35%, #fbfaf7, #ece8e1 72%); color: #222327;
+  font: 600 0.92rem/1 var(--font-text); letter-spacing: 0.14em; text-indent: 0.14em;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.8) inset, 0 0 0 1px rgb(34 35 39 / 0.12), 0 8px 18px -8px rgb(20 20 24 / 0.35), 0 2px 4px -2px rgb(20 20 24 / 0.25);
+  transition: transform 0.12s cubic-bezier(0.3, 0.7, 0.4, 1), box-shadow 0.12s, color 0.2s;
+  -webkit-tap-highlight-color: transparent; touch-action: manipulation; user-select: none; -webkit-user-select: none;
 }
-.legend button:hover, .legend button[aria-pressed="true"] { background: color-mix(in srgb, var(--amber) 12%, transparent); color: var(--ink); }
-.legend .sw { width: 12px; height: 12px; margin: 2px; border-radius: 50%; box-shadow: 0 0 10px -1px currentColor; }
+.key::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; box-shadow: 0 0 0 2px var(--accent); opacity: 0; transform: scale(0.92); transition: opacity 0.25s, transform 0.25s; pointer-events: none; }
+.key.on { color: #5b3f8c; } /* the cap is white nylon in both schemes */
+.key.on::after { opacity: 1; transform: none; }
+.key:active, .key.down { transform: scale(0.94); box-shadow: 0 2px 6px rgb(20 20 24 / 0.18) inset, 0 0 0 1px rgb(34 35 39 / 0.16), 0 2px 6px -4px rgb(20 20 24 / 0.3); }
+.key.hit::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 2px solid var(--accent); animation: hit 0.6s ease-out forwards; pointer-events: none; }
+@keyframes hit { from { opacity: 0.9; transform: scale(1); } to { opacity: 0; transform: scale(1.55); } }
+.key:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; border-radius: 50%; }
+.state { min-width: 0; }
+.state-name { margin: 0; font: 400 1.9rem/1.05 var(--font-display); letter-spacing: -0.012em; color: var(--ink); }
+.state-name i { display: inline-block; width: 9px; height: 9px; margin: 0 10px 0 1px; vertical-align: 0.2em; border-radius: 50%; background: var(--rule-2); transition: background-color 0.2s; }
+.state-name.on i { background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); animation: rec 1.6s ease-in-out infinite; }
+@keyframes rec { 50% { opacity: 0.45; } }
+.state-line { margin: 8px 0 0; font-size: 0.92rem; line-height: 1.45; color: var(--mute); font-variant-numeric: tabular-nums; text-wrap: pretty; min-height: 2.9em; }
+.state-line b { color: var(--ink-2); font-weight: 600; }
+
+.ring-svg { width: 100%; height: auto; display: block; overflow: visible; }
+.ring-svg .seat { fill: none; stroke: var(--rule-2); stroke-width: 0.4; }
+.ring-svg .cap { fill: var(--bg-in); stroke: var(--rule-2); stroke-width: 0.5; }
+.ring-svg .led-off { fill: var(--led-off); }
+.ring-svg .halo { fill: url(#ledGlow); }
+.ring-svg .led { fill: var(--led-core); }
+.ring-svg .led.radio { fill: var(--radio); }
+.ring-svg .led.clip { fill: var(--red); }
+.ring-svg text { fill: var(--mute); font: 600 4.2px/1 var(--font-text); letter-spacing: 0.06em; }
+
+/* the takes: a clean list, the newest on top */
+.takes-box { display: grid; gap: 4px; }
+.takes-head { display: flex; justify-content: space-between; align-items: baseline; margin: 0; padding-bottom: 8px; border-bottom: 1px solid var(--rule-2); font: 600 0.78rem/1 var(--font-text); letter-spacing: 0.12em; text-transform: uppercase; color: var(--mute); }
+.takes { list-style: none; margin: 0; padding: 0; display: grid; }
+.takes li { display: grid; grid-template-columns: 1fr auto; gap: 3px 16px; align-items: baseline; padding: 12px 0 13px; border-bottom: 1px solid var(--rule); animation: in 0.35s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes in { from { opacity: 0; transform: translateY(-6px); } }
+.takes .t-name { font-weight: 600; font-size: 0.98rem; color: var(--ink); }
+.takes .t-len { font: 500 0.98rem/1 var(--font-text); color: var(--accent-ink); font-variant-numeric: tabular-nums; }
+.takes .t-meta { grid-column: 1 / -1; font-size: 0.84rem; color: var(--mute); font-variant-numeric: tabular-nums; }
+.takes .t-bar { grid-column: 1 / -1; display: flex; height: 4px; margin-top: 6px; border-radius: 2px; overflow: hidden; background: var(--rule); }
+.takes .t-bar i { display: block; height: 100%; }
+.takes .t-bar .past { background: color-mix(in srgb, var(--accent) 45%, transparent); }
+.takes .t-bar .after { background: var(--accent); }
+.takes li.open .t-name::after { content: "recording"; margin-left: 10px; font: 600 0.7rem/1 var(--font-text); letter-spacing: 0.1em; text-transform: uppercase; color: var(--accent-ink); }
+.takes-empty { margin: 0; padding: 12px 0; color: var(--faint); font-size: 0.9rem; }
+.fine { margin: 0; color: var(--faint); font-size: 0.8rem; text-wrap: pretty; }
+
+/* what the lights say: one ring, one line, and the states to pick from */
+.lights { display: grid; gap: 18px; padding-top: 18px; }
+.lights h3 { margin: 0; font-size: 1.7rem; line-height: 1.1; }
+.lights-row { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 20px; align-items: center; }
+.light-text { margin: 0; font-size: 1rem; line-height: 1.45; color: var(--ink-2); text-wrap: pretty; min-height: 4.4em; display: flex; align-items: center; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.chips button {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border: 0; border-radius: 999px; cursor: pointer;
+  background: transparent; color: var(--ink-2); font: 500 0.92rem/1 var(--font-text); box-shadow: inset 0 0 0 1px var(--rule-2);
+  transition: background-color 0.2s, color 0.2s, box-shadow 0.2s; -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+}
+.chips button:hover { background: var(--rule); }
+.chips button[aria-pressed="true"] { background: var(--accent); color: var(--accent-on); box-shadow: none; }
+.chips .sw { width: 8px; height: 8px; border-radius: 50%; background: currentColor; }
 
 /* ---- specifications: one line per group, open to read ---------------------------------- */
 #specs { padding-top: 112px; padding-bottom: 24px; }
@@ -253,7 +308,7 @@ main { position: relative; z-index: 1; }
 
 /* ---- the end ---------------------------------------------------------------------------- */
 #order { padding-top: 136px; padding-bottom: 104px; display: grid; justify-items: center; text-align: center; }
-#order h2::before { content: ""; display: block; width: 12px; height: 12px; margin: 0 auto 30px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 7px color-mix(in srgb, var(--amber) 18%, transparent), 0 0 34px 4px color-mix(in srgb, var(--amber) 45%, transparent); }
+#order h2::before { content: ""; display: block; width: 12px; height: 12px; margin: 0 auto 30px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 7px color-mix(in srgb, var(--accent) 18%, transparent), 0 0 34px 4px color-mix(in srgb, var(--accent) 45%, transparent); }
 #order p { margin: 18px 0 0; max-width: 28rem; color: var(--ink-2); font-size: 1.08rem; text-wrap: balance; }
 #order p:last-child { margin-top: 32px; }
 .foot { display: grid; gap: 16px; padding-top: 32px; padding-bottom: max(48px, calc(env(safe-area-inset-bottom) + 24px)); border-top: 1px solid var(--rule); }
@@ -269,7 +324,9 @@ main { position: relative; z-index: 1; }
 /* ---- tablets ---------------------------------------------------------------------------- */
 @media (min-width: 640px) {
   :root { --gutter: 36px; --r: 28px; }
-  .lights-row { grid-template-columns: 170px 1fr; align-items: start; gap: 34px; }
+  .key-row { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; }
+  .key-wrap { width: 200px; }
+  .tl { height: 180px; }
   .film-stills { grid-template-columns: 1fr 1fr; }
 }
 
@@ -295,11 +352,12 @@ main { position: relative; z-index: 1; }
   .film-captions li { font-size: clamp(32px, 3vw, 44px); }
   .film-foot { margin-top: 16px; justify-content: flex-start; gap: 32px; }
   .credit-list { font-size: 0.88rem; }
-  #try { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); column-gap: 72px; row-gap: 72px; padding-top: 160px; }
+  #try { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: 72px; row-gap: 96px; padding-top: 160px; }
   .try-text { padding-top: 6px; }
-  .lights { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); column-gap: 72px; }
-  .lights h3, .lights .sub { grid-column: 1; }
-  .lights-row { grid-column: 2; grid-row: 1 / span 3; }
+  .lights { grid-column: 1 / -1; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); column-gap: 72px; align-items: start; }
+  .lights h3 { grid-column: 1; }
+  .lights-row { grid-column: 2; grid-row: 1 / span 2; grid-template-columns: 180px minmax(0, 1fr); }
+  .chips { grid-column: 2; }
   #specs { padding-top: 160px; }
   .sec-head { margin-bottom: 40px; }
   .specs { grid-template-columns: 1fr 1fr; align-items: start; border-bottom: 0; }

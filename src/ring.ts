@@ -1,5 +1,6 @@
 // The ring of twelve lights round the KEEP key, with CLIP and RADIO beside it, as a small
-// drawing. mountRing(host) returns the function that shows a set of lights on it.
+// drawing. Each lit light of the ring is drawn as an LED seen through the frosted top: a pale
+// core in a soft violet glow. mountRing(host) returns the function that shows a set of lights.
 import { LEDS, type Lights } from "./recorder";
 
 const NS = "http://www.w3.org/2000/svg";
@@ -8,28 +9,44 @@ const el = <K extends keyof SVGElementTagNameMap>(tag: K, attrs: Record<string, 
   for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, String(v));
   return e;
 };
+let ids = 0;
 
-export function mountRing(host: HTMLElement, opts: { extras?: boolean } = {}) {
+export function mountRing(host: HTMLElement, opts: { extras?: boolean; cap?: boolean } = {}) {
   const extras = opts.extras ?? false;
+  const id = `ledglow${++ids}`;
   const svg = el("svg", { viewBox: extras ? "-22 -22 62 44" : "-22 -22 44 44", class: "ring-svg", "aria-hidden": "true" });
-  svg.append(el("circle", { r: 19.6, class: "seat" }), el("circle", { r: 11.6, class: "cap" }));
+  // the glow: the LED colour, fading out through the nylon
+  const defs = el("defs", {});
+  const grad = el("radialGradient", { id });
+  for (const [o, a] of [["0", 0.9], ["0.4", 0.45], ["1", 0]] as const) {
+    const s = el("stop", { offset: o, "stop-opacity": a });
+    s.style.stopColor = "var(--led)";
+    grad.append(s);
+  }
+  defs.append(grad);
+  svg.append(defs, el("circle", { r: 19.6, class: "seat" }));
+  if (opts.cap !== false) svg.append(el("circle", { r: 11.6, class: "cap" }));
+  const light = (x: number, y: number, r: number, kind = "") => {
+    svg.append(el("circle", { cx: x, cy: y, r, class: "led-off" }));
+    const g = el("g", { opacity: 0 });
+    // the violet glow belongs to the ring; CLIP and RADIO keep their own colour
+    if (!kind) g.append(el("circle", { cx: x, cy: y, r: r * 2.4, fill: `url(#${id})` }));
+    g.append(el("circle", { cx: x, cy: y, r: kind ? r : r * 0.72, class: `led ${kind}` }));
+    svg.append(g);
+    return g;
+  };
   const dots: SVGElement[] = [];
   for (let i = 0; i < LEDS; i++) {
     const a = (i / LEDS) * Math.PI * 2;
-    const x = Math.sin(a) * 16, y = -Math.cos(a) * 16;
-    svg.append(el("circle", { cx: x, cy: y, r: 1.9, class: "led-off" }));
-    const d = el("circle", { cx: x, cy: y, r: 1.9, class: "led", opacity: 0 });
-    svg.append(d);
-    dots.push(d);
+    dots.push(light(Math.sin(a) * 16, -Math.cos(a) * 16, 1.9));
   }
   let clip: SVGElement | null = null, radio: SVGElement | null = null;
   if (extras) {
     for (const [name, y] of [["CLIP", -5], ["RADIO", 5]] as const) {
-      svg.append(el("circle", { cx: 26, cy: y, r: 1.5, class: "led-off" }));
-      const d = el("circle", { cx: 26, cy: y, r: 1.5, class: name === "CLIP" ? "led clip" : "led", opacity: 0 });
-      const t = el("text", { x: 29.4, y: y + 1.2 });
+      const d = light(26, y, 1.5, name === "CLIP" ? "clip" : "radio");
+      const t = el("text", { x: 29.4, y: y + 1.4 });
       t.textContent = name;
-      svg.append(d, t);
+      svg.append(t);
       if (name === "CLIP") clip = d;
       else radio = d;
     }

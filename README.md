@@ -19,14 +19,16 @@ npm run build      # the static site in dist/
 ## The page
 
 Written for a phone first (390 x 844), then for tablets and desktops. The ground is the warm white
-of the nylon case, the ink a smoked grey, and the one accent the amber of the light ring, used only
-where something is lit. Dark follows the system and is smoked grey, not black.
+of the nylon case, the ink a smoked grey, and one purple accent (`--accent` in `src/style.css`, defined
+once for light and dark). The light ring is drawn as violet LEDs seen through the frosted top
+(`--led`); CLIP stays red and RADIO amber. Dark follows the system and is smoked grey, not black.
 
 1. The stage: the device in 3D goes together as you scroll, then five notes turn it to the part
    they talk about, with a hair line from the note to a lit point on the part.
 2. The film, moved by the scroll, in a window on the page, with one caption at a time under it.
    "Watch with sound" opens the whole film.
-3. Try KEEP: the strip of the memory, the ring and the key, and the table of the lights.
+3. Try KEEP: the strip of the memory, the KEEP key inside its ring of lights, the kept takes, and
+   what the lights say (one ring, one line, a row of states to pick).
 4. The specifications (one line per group, open to read), "Not for sale yet", the credits.
 
 Afterhear ships without the display for now. An older model that still has the lens and the

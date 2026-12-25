@@ -386,9 +386,9 @@ export class AfterhearDevice extends HTMLElement {
     const tex = new THREE.CanvasTexture(g);
     const ring = this.parts.find((p) => p.name === "Ring");
     const pipe = this.parts.find((p) => p.name === "Gain_pipe");
-    const add = (host: Part | undefined, x: number, y: number, z: number, size: number, red = false) => {
+    const add = (host: Part | undefined, x: number, y: number, z: number, size: number, color = 0xbb78ff) => {
       // laid over, not added: on a light case an added glow would only go white
-      const m = new THREE.MeshBasicMaterial({ map: tex, color: red ? 0xff4a36 : 0xffa51f, opacity: 0, transparent: true, depthWrite: false, toneMapped: false });
+      const m = new THREE.MeshBasicMaterial({ map: tex, color, opacity: 0, transparent: true, depthWrite: false, toneMapped: false });
       this.glow.push(m);
       if (!host) return;
       const plane = new THREE.Mesh(new THREE.PlaneGeometry(size, size), m);
@@ -402,8 +402,8 @@ export class AfterhearDevice extends HTMLElement {
       const a = (i / LEDS) * Math.PI * 2;
       add(ring, 36 + Math.sin(a) * RING_R, 10.96, 36 - Math.cos(a) * RING_R, 7.4);
     }
-    add(pipe, 58, 10.96, 24, 4.4, true); // CLIP
-    add(pipe, 58, 10.96, 27, 4.4); // RADIO
+    add(pipe, 58, 10.96, 24, 4.4, 0xff4a36); // CLIP
+    add(pipe, 58, 10.96, 27, 4.4, 0xffa51f); // RADIO
   }
 
   private resize() {
@@ -536,7 +536,7 @@ export class AfterhearDevice extends HTMLElement {
     this.scene.environmentIntensity = 0.62 - 0.3 * onto;
     this.key.intensity = 2.2 - 1.1 * onto;
 
-    // the LEDs: amber on the ring and RADIO, red on CLIP
+    // the LEDs: violet on the ring, amber on RADIO, red on CLIP
     const l = this.lights?.();
     const bitsSeen = this.fadeNow.bits;
     let lit = 0;
