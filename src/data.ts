@@ -9,5 +9,5 @@ export const LIGHTS: { pattern: Pattern; label: string; text: string }[] = [
   { pattern: "battery", label: "Battery", text: "The ring fills to the charge." },
   { pattern: "charging", label: "Charging", text: "The last light breathes." },
   { pattern: "clip", label: "CLIP", text: "CLIP, red. A mic is at its limit. Move away from the sound." },
-  { pattern: "radio", label: "RADIO", text: "RADIO, amber. The radio is on." },
+  { pattern: "radio", label: "RADIO", text: "RADIO, purple. The radio is on." },
 ];

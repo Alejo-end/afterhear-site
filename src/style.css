@@ -17,10 +17,9 @@
   --accent-on: #f6f3fb;  /* words on an accent fill */
   --accent-soft: color-mix(in srgb, var(--accent) 13%, transparent);
   /* the light ring as the eye sees it: a violet LED through white frosted nylon */
-  --led: #b67cf4;
+  --led: #c27ce6;
   --led-core: #efe4ff;
   --led-off: rgb(34 35 39 / 0.1);
-  --radio: #f39a1e;      /* the RADIO light stays amber */
   --mem: rgb(34 35 39 / 0.05); /* the memory band in the strip */
   --red: #d8412f;
   --rule: rgb(34 35 39 / 0.12);
@@ -47,10 +46,9 @@
     --accent-ink: #c6b4ee;
     --accent-on: #1b1c1f;
     --accent-soft: color-mix(in srgb, var(--accent) 16%, transparent);
-    --led: #c592ff;
+    --led: #cf96f5;
     --led-core: #f4ecff;
     --led-off: rgb(237 234 228 / 0.1);
-    --radio: #ffaa3d;
     --mem: rgb(237 234 228 / 0.05);
     --red: #ff6a57;
     --rule: rgb(237 234 228 / 0.1);
@@ -254,7 +252,6 @@ main { position: relative; z-index: 1; }
 .ring-svg .led-off { fill: var(--led-off); }
 .ring-svg .halo { fill: url(#ledGlow); }
 .ring-svg .led { fill: var(--led-core); }
-.ring-svg .led.radio { fill: var(--radio); }
 .ring-svg .led.clip { fill: var(--red); }
 .ring-svg text { fill: var(--mute); font: 600 4.2px/1 var(--font-text); letter-spacing: 0.06em; }
 

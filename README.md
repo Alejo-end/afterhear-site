@@ -21,7 +21,7 @@ npm run build      # the static site in dist/
 Written for a phone first (390 x 844), then for tablets and desktops. The ground is the warm white
 of the nylon case, the ink a smoked grey, and one purple accent (`--accent` in `src/style.css`, defined
 once for light and dark). The light ring is drawn as violet LEDs seen through the frosted top
-(`--led`); CLIP stays red and RADIO amber. Dark follows the system and is smoked grey, not black.
+(`--led`); RADIO is the same purple and CLIP is red. Dark follows the system and is smoked grey, not black.
 
 1. The stage: the device in 3D goes together as you scroll, then five notes turn it to the part
    they talk about, with a hair line from the note to a lit point on the part.

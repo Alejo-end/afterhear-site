@@ -28,7 +28,7 @@ export const FINISHES = {
   asa: { color: 0xf6f6f4, roughness: 0.58 }, // a little cooler and smoother than the nylon
   lens: { color: 0x1d1e21, roughness: 0.2, clearcoat: 0.6, clearcoatRoughness: 0.08, opacity: 0.6 }, // smoked acrylic, the display shows through
   oled: { color: 0x060606, roughness: 0.35 }, // the glass of the display; the trace is drawn over it
-  ring: { color: 0xf1ecdf, roughness: 0.42, emissive: 0xc08aff, emissiveIntensity: 0 }, // frosted light ring, lit violet from below
+  ring: { color: 0xf1ecdf, roughness: 0.42, emissive: 0xc890f5, emissiveIntensity: 0 }, // frosted light ring, lit violet from below
   dark: { color: 0x1a1a1c, roughness: 0.6 },
   steel: { color: 0x8d8d90, roughness: 0.34, metalness: 0.9 },
   brass: { color: 0xc9a25a, roughness: 0.32, metalness: 0.95 },

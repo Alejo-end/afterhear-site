@@ -386,7 +386,7 @@ export class AfterhearDevice extends HTMLElement {
     const tex = new THREE.CanvasTexture(g);
     const ring = this.parts.find((p) => p.name === "Ring");
     const pipe = this.parts.find((p) => p.name === "Gain_pipe");
-    const add = (host: Part | undefined, x: number, y: number, z: number, size: number, color = 0xbb78ff) => {
+    const add = (host: Part | undefined, x: number, y: number, z: number, size: number, color = 0xd394f4) => {
       // laid over, not added: on a light case an added glow would only go white
       const m = new THREE.MeshBasicMaterial({ map: tex, color, opacity: 0, transparent: true, depthWrite: false, toneMapped: false });
       this.glow.push(m);
@@ -403,7 +403,7 @@ export class AfterhearDevice extends HTMLElement {
       add(ring, 36 + Math.sin(a) * RING_R, 10.96, 36 - Math.cos(a) * RING_R, 7.4);
     }
     add(pipe, 58, 10.96, 24, 4.4, 0xff4a36); // CLIP
-    add(pipe, 58, 10.96, 27, 4.4, 0xffa51f); // RADIO
+    add(pipe, 58, 10.96, 27, 4.4); // RADIO, purple like the ring
   }
 
   private resize() {
@@ -536,17 +536,17 @@ export class AfterhearDevice extends HTMLElement {
     this.scene.environmentIntensity = 0.62 - 0.3 * onto;
     this.key.intensity = 2.2 - 1.1 * onto;
 
-    // the LEDs: violet on the ring, amber on RADIO, red on CLIP
+    // the LEDs: purple on the ring and RADIO, red on CLIP
     const l = this.lights?.();
     const bitsSeen = this.fadeNow.bits;
     let lit = 0;
     if (l) {
       for (let i = 0; i < LEDS; i++) {
-        if (this.glow[i]) this.glow[i].opacity = Math.pow(l.ring[i], 0.7) * bitsSeen;
+        if (this.glow[i]) this.glow[i].opacity = 0.8 * Math.pow(l.ring[i], 0.7) * bitsSeen; // kept soft: a glow through the nylon
         lit += l.ring[i];
       }
       if (this.glow[LEDS]) this.glow[LEDS].opacity = l.clip * bitsSeen;
-      if (this.glow[LEDS + 1]) this.glow[LEDS + 1].opacity = l.radio * bitsSeen;
+      if (this.glow[LEDS + 1]) this.glow[LEDS + 1].opacity = 0.8 * l.radio * bitsSeen;
       if (this.ringMat) this.ringMat.emissiveIntensity = 0.04 + 0.3 * Math.min(1, lit / LEDS);
     }
     // draw again only when a light changed

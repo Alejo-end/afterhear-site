@@ -271,7 +271,7 @@ for (const row of LIGHTS) {
   if (row.pattern === "clip" || row.pattern === "radio") {
     const sw = document.createElement("span");
     sw.className = "sw";
-    sw.style.color = row.pattern === "clip" ? "var(--red)" : "var(--radio)";
+    sw.style.color = row.pattern === "clip" ? "var(--red)" : "var(--led)";
     b.append(sw);
   }
   b.append(row.label);

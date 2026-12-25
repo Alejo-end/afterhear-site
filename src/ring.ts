@@ -18,7 +18,7 @@ export function mountRing(host: HTMLElement, opts: { extras?: boolean; cap?: boo
   // the glow: the LED colour, fading out through the nylon
   const defs = el("defs", {});
   const grad = el("radialGradient", { id });
-  for (const [o, a] of [["0", 0.9], ["0.4", 0.45], ["1", 0]] as const) {
+  for (const [o, a] of [["0", 0.75], ["0.4", 0.38], ["1", 0]] as const) {
     const s = el("stop", { offset: o, "stop-opacity": a });
     s.style.stopColor = "var(--led)";
     grad.append(s);
@@ -29,9 +29,9 @@ export function mountRing(host: HTMLElement, opts: { extras?: boolean; cap?: boo
   const light = (x: number, y: number, r: number, kind = "") => {
     svg.append(el("circle", { cx: x, cy: y, r, class: "led-off" }));
     const g = el("g", { opacity: 0 });
-    // the violet glow belongs to the ring; CLIP and RADIO keep their own colour
-    if (!kind) g.append(el("circle", { cx: x, cy: y, r: r * 2.4, fill: `url(#${id})` }));
-    g.append(el("circle", { cx: x, cy: y, r: kind ? r : r * 0.72, class: `led ${kind}` }));
+    // the purple glow of the ring and RADIO; CLIP is red, no glow
+    if (kind !== "clip") g.append(el("circle", { cx: x, cy: y, r: r * 2.4, fill: `url(#${id})` }));
+    g.append(el("circle", { cx: x, cy: y, r: kind === "clip" ? r : r * 0.72, class: `led ${kind}` }));
     svg.append(g);
     return g;
   };
