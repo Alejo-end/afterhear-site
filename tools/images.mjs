@@ -1,18 +1,25 @@
-// Prepares the picture that link previews show, from KiCad's render of the art side of the board.
+// Makes the picture that link previews show: the still of the device (tools/hero-still.mjs) and the
+// wordmark (src/brand/wordmark.svg) on the nylon ground of the page.
 //
-//   node images.mjs <project dir> <out dir>
+//   node tools/images.mjs
 //
-// <project dir> is the Afterhear CAD project. The film's pictures come from tools/film.mjs, the
-// still of the device from tools/hero-still.mjs.
+// Needs ImageMagick (magick) with SVG support.
+import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
-import sharp from 'sharp';
 
-const [SRC, OUT] = process.argv.slice(2);
-if (!SRC || !OUT) throw new Error('usage: images.mjs <project dir> <out dir>');
-fs.mkdirSync(OUT, { recursive: true });
-const PICS = { art: 'kicad_revc/art-topo/kallio-final/bottom.png' };
-// the picture that link previews show: the art side on the page's black
-await sharp(path.join(SRC, PICS.art)).resize(560).toBuffer().then((b) =>
-  sharp({ create: { width: 1200, height: 630, channels: 3, background: '#0b0a09' } }).composite([{ input: b, gravity: 'centre' }]).jpeg({ quality: 86 }).toFile(path.join(OUT, 'share.jpg')));
-
+const ROOT = path.join(path.dirname(new URL(import.meta.url).pathname), '..');
+const TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'afterhear-share-'));
+const svg = fs.readFileSync(path.join(ROOT, 'src/brand/wordmark.svg'), 'utf8').replace(/currentColor/g, '#222327');
+fs.writeFileSync(path.join(TMP, 'wm.svg'), svg);
+const m = (args) => execFileSync('magick', args, { stdio: 'inherit' });
+m(['-background', 'none', '-density', '300', path.join(TMP, 'wm.svg'), '-resize', '430x', path.join(TMP, 'wm.png')]);
+// the device: the portrait still, cropped to the device and set on the left
+m([path.join(ROOT, 'media/hero/hero-portrait.webp'), '-trim', '+repage', '-resize', 'x560', path.join(TMP, 'dev.png')]);
+m(['-size', '1200x630', 'xc:#e9e5de',
+  path.join(TMP, 'dev.png'), '-gravity', 'west', '-geometry', '+150+0', '-composite',
+  path.join(TMP, 'wm.png'), '-gravity', 'east', '-geometry', '+110+0', '-composite',
+  '-quality', '86', path.join(ROOT, 'public/img/share.jpg')]);
+fs.rmSync(TMP, { recursive: true });
+console.log('public/img/share.jpg');

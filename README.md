@@ -18,14 +18,19 @@ npm run build      # the static site in dist/
 
 ## The page
 
-Written for a phone first (390 x 844), then for tablets and desktops. Light and dark follow
-the system.
+Written for a phone first (390 x 844), then for tablets and desktops. The ground is the warm white
+of the nylon case, the ink a smoked grey, and the one accent the amber of the light ring, used only
+where something is lit. Dark follows the system and is smoked grey, not black.
 
-1. The stage: the device in 3D goes together as you scroll, then six notes turn it to the
-   part they talk about, with a hair line from the note to the part.
-2. The film, moved by the scroll, with captions. "Play with sound" opens the whole film.
+1. The stage: the device in 3D goes together as you scroll, then five notes turn it to the part
+   they talk about, with a hair line from the note to a lit point on the part.
+2. The film, moved by the scroll, in a window on the page, with one caption at a time under it.
+   "Watch with sound" opens the whole film.
 3. Try KEEP: the strip of the memory, the ring and the key, and the table of the lights.
-4. The specifications, "Not for sale yet", the credits.
+4. The specifications (one line per group, open to read), "Not for sale yet", the credits.
+
+Afterhear ships without the display for now. An older model that still has the lens and the
+display shows a plain top: the display is left out and the lens is closed in nylon.
 
 ## The parts
 
@@ -54,26 +59,26 @@ the system.
 
 ## The scroll film, and how to swap in a new render
 
-The film section plays a muted cut of the demo film that was made for seeking: H.264 and AV1,
-15 frames a second, a key frame every 8 frames, no sound. Phones get the 9:16 cut, wide
-screens the 16:9 cut. When the section is a screen and a half away, the page fetches the whole
-file. So a seek never waits for the network. Until it is there, the page shows a still of the
-chapter. With reduced motion the section shows one still for each caption.
+The film section draws single frames on a canvas: 6 frames a second of film, cropped from the 9:16
+cut to a 3:4 window, 600 x 800 WebP. The page does not seek a video, because seeking is slow and
+unsteady on iOS Safari. The frames load in passes (every 16th, then every 8th, and so on) from two
+screens before the film, so the whole film can be scrubbed early and gets sharper as the rest comes.
+Until a frame is there, the nearest one shows, softened. The scroll is shared out by motion: a still
+stretch of film takes little scroll, a moving one more. With reduced motion the section shows one
+still for each caption.
 
-To use a new render of the film (for example the one with the revision E case):
+To use a new render of the film:
 
-1. Check the times in `src/film.json`: `start` and `end` (the part of the film that the scroll
-   plays), `fps`, `screensPerSecond` (how long the scroll is) and the `from` and `to` of each
-   caption. Captions sit at the top on a phone and on the left on a desktop, away from the
-   film's own words.
-2. `node tools/film.mjs <folder of the renders> kallio`. It reads
-   `afterhear-demo-kallio-9x16.mp4`, `-16x9.mp4`, `-web.mp4` and `-poster.png` and writes
-   everything into `media/film/`: the scroll cuts, the stills, the whole film for "Play with
-   sound" and its poster. Needs ffmpeg (libx264, libsvtav1), cwebp and avifenc.
+1. Check `src/film.json`: `start` and `end` (the part of the film that the scroll plays), `fps`,
+   `crop` (the part of the 9:16 frame in the window), `size`, `quality`, `screens` (how long the
+   scroll is) and the `from` and `to` of each caption.
+2. `node tools/film.mjs <folder of the renders> kallio`. It reads `afterhear-demo-kallio-9x16.mp4`,
+   `-web.mp4` and `-poster.png` and writes `media/film/`: the frames, `frames.json` (how much each
+   frame moves), the whole film for "Watch with sound" and its poster. Needs ffmpeg and cwebp.
 3. `npm run build`. The files get new hashed names, so no cache shows the old film.
 
-`media/film/` is not in git, so a new render does not grow the history by 40 MB. After a fresh
-clone, run step 2 before the first build. The live copy is on the `gh-pages` branch.
+`media/film/` is not in git, so a new render does not grow the history. After a fresh clone, run
+step 2 before the first build. The live copy is on the `gh-pages` branch.
 
 ## Where the other assets come from
 

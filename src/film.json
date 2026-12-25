@@ -1,9 +1,20 @@
 {
-  "_": "The scroll film. tools/film.mjs makes the media from the film renders, src/film.ts plays them. Times are seconds of the film. To use a new render: change the times here if the story moved, run tools/film.mjs, build.",
-  "start": 0,
-  "end": 50,
-  "fps": 15,
-  "screensPerSecond": 0.32,
+  "_": "The scroll film. tools/film.mjs makes the frames from the film renders, src/film.ts draws them. Times are seconds of the film. crop is the part of the 9:16 frame that the page shows (x, y, width, height as fractions), size the frame size in pixels. To use a new render: change the times here if the story moved, run tools/film.mjs, build.",
+  "start": 2.5,
+  "end": 48.5,
+  "fps": 6,
+  "crop": [
+    0,
+    0.13,
+    1,
+    0.75
+  ],
+  "size": [
+    600,
+    800
+  ],
+  "quality": 50,
+  "screens": 7,
   "chapters": [
     {
       "from": -0.5,

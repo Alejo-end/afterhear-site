@@ -26,7 +26,7 @@ for (const [name, s] of Object.entries(SHOTS)) {
   await page.goto(URL_);
   await page.evaluate(() => window.dispatchEvent(new Event('scroll'))); // load the model now
   await page.waitForFunction(() => document.documentElement.classList.contains('device-ready'), null, { timeout: 60000 });
-  await page.addStyleTag({ content: 'html,body{background:transparent!important} main,.site-head,.hero-still{visibility:hidden!important} afterhear-device canvas{transition:none!important;opacity:1!important}' });
+  await page.addStyleTag({ content: 'html,body{background:transparent!important} main,main *,.site-head,.hero-still{visibility:hidden!important} afterhear-device canvas{transition:none!important;opacity:1!important}' });
   await page.waitForTimeout(1500);
   const png = path.join(TMP, `${name}.png`);
   await page.screenshot({ path: png, omitBackground: true, timeout: 180000 });

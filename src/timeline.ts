@@ -1,5 +1,5 @@
 // The strip of sound in the demo: time runs to the left, the right edge is now. The last 25
-// seconds are the ring of the past. Older sound is gone. Sound inside a take is gold.
+// seconds are the ring of the past. Older sound is gone. Sound inside a take is amber.
 import { RING_S, level, type Recorder } from "./recorder";
 
 const SPAN = 31; // seconds across the strip
@@ -9,7 +9,7 @@ export function mountTimeline(canvas: HTMLCanvasElement, rec: Recorder) {
   const c = canvas.getContext("2d")!;
   const css = getComputedStyle(document.documentElement);
   const col = (n: string) => css.getPropertyValue(n).trim();
-  const INK = col("--ink-2"), GOLD = col("--gold"), MUTE = col("--mute"), FAINT = col("--faint"), AMBER = col("--amber");
+  const INK = col("--ink-2"), GOLD = col("--amber"), MUTE = col("--mute"), FAINT = col("--faint"), AMBER = col("--amber");
   let w = 0, h = 0, dpr = 1;
   const size = () => {
     dpr = Math.min(devicePixelRatio || 1, 2);
@@ -34,7 +34,7 @@ export function mountTimeline(canvas: HTMLCanvasElement, rec: Recorder) {
     // the part of the ring that a take would hold now
     const pre = Math.min(rec.preroll, fill);
     if (rec.state === "listening") {
-      c.fillStyle = "rgba(217, 174, 90, 0.07)";
+      c.fillStyle = "rgba(243, 154, 30, 0.08)";
       c.fillRect(x(t - pre), 8, pre * px, base - 8);
     }
     // the sound

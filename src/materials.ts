@@ -34,7 +34,7 @@ export const FINISHES = {
   brass: { color: 0xc9a25a, roughness: 0.32, metalness: 0.95 },
   cell: { color: 0x9a9da3, roughness: 0.36, metalness: 0.75 },
   module: { color: 0xa9a9a6, roughness: 0.38, metalness: 0.85 },
-  mic: { color: 0xd9ae5a, roughness: 0.4, metalness: 0.6, emissive: 0xd9ae5a, emissiveIntensity: 0.55 },
+  mic: { color: 0xf0a040, roughness: 0.4, metalness: 0.4, emissive: 0xf39a1e, emissiveIntensity: 0.55 }, // lit amber, so the eye finds them
 } satisfies Record<string, Finish>;
 export type FinishName = keyof typeof FINISHES;
 
@@ -52,7 +52,7 @@ export const RULES: Rule[] = [
   { match: /^(Mic_gaskets|Vents)/, layer: "mics", finish: "dark" },
   { match: /^Mics/, layer: "mics", finish: "mic" },
   { match: /^Pwr_slider/, layer: "shell", finish: "asa" },
-  { match: /^Lens/, layer: "shell", finish: "lens" },
+  { match: /^Lens/, layer: "shell", finish: "nylon" }, // no display for now: an older model's window is closed in nylon
   { match: /^Oled/, layer: "shell", finish: "oled" },
   { match: /^Shell/, layer: "shell", finish: "nylon" },
   { match: /^(Inserts)/, layer: "shell", finish: "brass" },

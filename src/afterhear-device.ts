@@ -7,6 +7,8 @@
 //   device.press()           the KEEP key goes down
 //   device.display = fn      draws the display under the lens (a model with Lens and Oled parts)
 //   device.anchor(a)         where a point of a part is on the screen, for the captions
+//   device.room = {hero, notes}  on a phone: the top and bottom (CSS px) of the room for the device,
+//                            above the hero words and above the notes. It is framed inside it.
 //
 // What each part is made of and how it moves with the others: src/materials.ts.
 // The model (public/model/afterhear.glb) is in the board's frame: metres, x along the board
@@ -32,6 +34,7 @@ const APART: Record<Layer, [number, number]> = {
 };
 // together: one layer at a time, from the base up, then the screws from below
 const ORDER: Layer[] = ["cell", "lid", "board", "bits", "shell", "door", "knob", "screws"];
+const HIDDEN = /^Oled/; // parts the page leaves out of the model
 const PRESS = 0.5; // mm the KEEP key goes down
 const RING_R = 16; // the 12 LEDs sit on a 16 mm circle round the KEEP switch
 const C: [number, number, number] = [36, -2, 36]; // the middle of the device, mm
@@ -114,6 +117,7 @@ export class AfterhearDevice extends HTMLElement {
   private portrait = false;
   private lightSig = 0;
   private screen: { tex: THREE.CanvasTexture; ctx: CanvasRenderingContext2D; last: number } | null = null;
+  private _room: { hero: [number, number]; notes: [number, number] } | null = null;
   lights: (() => Lights) | null = null;
   /** draws the display (the level trace) into a 2D canvas, 256 x 64 */
   display: ((c: CanvasRenderingContext2D, w: number, h: number) => void) | null = null;
@@ -141,6 +145,10 @@ export class AfterhearDevice extends HTMLElement {
   }
   set view(name: string) {
     this.viewTarget = VIEWS[name] ?? VIEWS.idea;
+    this.dirty = true;
+  }
+  set room(r: { hero: [number, number]; notes: [number, number] } | null) {
+    this._room = r;
     this.dirty = true;
   }
   press() {
@@ -216,6 +224,12 @@ export class AfterhearDevice extends HTMLElement {
     ORDER.forEach((l, k) => windows.set(l, [k / ORDER.length, Math.min(1, (k + 1.4) / ORDER.length)]));
     for (const obj of [...scene.children]) {
       const name = obj.name;
+      // Afterhear ships without the display for now: an older model that still has one leaves it
+      // out (its lens is closed in nylon, src/materials.ts)
+      if (HIDDEN.test(name)) {
+        scene.remove(obj);
+        continue;
+      }
       const layer = ruleFor(name).layer;
       const mats = this.material(obj);
       const box = new THREE.Box3().setFromObject(obj);
@@ -458,25 +472,37 @@ export class AfterhearDevice extends HTMLElement {
     this.model.position.set(-fx, -fy, -fz);
     this.pivot.position.y = Math.sin(t * 0.6) * 1.2 * idle;
 
-    // camera: fit the stack, then come in by the view's zoom
-    const vFov = THREE.MathUtils.degToRad(this.camera.fov);
-    const fitAspect = this.camera.aspect * (this.portrait ? 1 : 1 - 0.5 * this.shiftNow);
-    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * fitAspect);
-    const room = this.portrait ? 1.12 : 1.22;
-    // a phone shows the whole device above the words: half the zoom
-    const zoom = 1 + (v.zoom - 1) * turn * (this.portrait ? 0.5 : 1);
-    const dist = ((stackR * room) / Math.sin(Math.min(vFov, hFov) / 2)) / zoom;
-    this.camera.position.set(0, 0, dist);
-    this.camera.lookAt(0, 0, 0);
-
-    // room for the words: to the right in the hero on a wide screen, the left half in the
-    // sections (desktop), the top of the screen in the sections (phone)
+    // the room for the device. A phone frames it between a top and a bottom: above the hero words,
+    // then the whole screen while it goes together, then above the notes. A wide screen keeps the
+    // full height and moves it sideways instead.
     const w = this.renderer.domElement.width;
     const h = this.renderer.domElement.height;
     const heroRoom = 1 - easeInOut(clamp(span(p, ...P_ASM) * 1.5));
     const s = this.shiftNow;
+    let vFit = THREE.MathUtils.degToRad(this.camera.fov), offY = 0;
+    const vFov = vFit;
+    if (this.portrait) {
+      const ch = this.clientHeight || innerHeight;
+      const r = this._room ?? { hero: [64, ch * 0.5], notes: [64, ch * 0.62] };
+      const full = [64, ch - 24];
+      const mix = (a: number[], b: number[], t: number) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+      const [t0, t1] = mix(mix(full, r.hero, heroRoom), r.notes, s);
+      vFit = 2 * Math.atan(Math.tan(vFov / 2) * clamp((t1 - t0) / ch, 0.2, 1));
+      offY = h * (0.5 - (t0 + t1) / 2 / ch);
+    }
+
+    // camera: fit the stack, then come in by the view's zoom
+    const fitAspect = this.camera.aspect * (this.portrait ? 1 : 1 - 0.5 * this.shiftNow);
+    const hFov = 2 * Math.atan(Math.tan(vFov / 2) * fitAspect);
+    const room = this.portrait ? 1.08 : 1.22;
+    // a phone shows the whole device above the words: half the zoom
+    const zoom = 1 + (v.zoom - 1) * turn * (this.portrait ? 0.5 : 1);
+    const dist = ((stackR * room) / Math.sin(Math.min(vFit, hFov) / 2)) / zoom;
+    this.camera.position.set(0, 0, dist);
+    this.camera.lookAt(0, 0, 0);
+
+    // a wide screen: room for the words to the right in the hero, the left half in the sections
     const offX = this.portrait ? 0 : w * 0.25 * s - w * 0.14 * heroRoom * (1 - s);
-    const offY = this.portrait ? h * 0.17 * heroRoom * (1 - s) + h * 0.27 * s : 0;
     if (Math.abs(offX) > 0.5 || Math.abs(offY) > 0.5) this.camera.setViewOffset(w, h, offX, offY, w, h);
     else this.camera.clearViewOffset();
 

@@ -1,6 +1,6 @@
 import "./style.css";
 import type { AfterhearDevice } from "./afterhear-device";
-import { Recorder, level, pattern, type Lights, type Pattern } from "./recorder";
+import { Recorder, pattern, type Lights, type Pattern } from "./recorder";
 import { mountRing } from "./ring";
 import { mountTimeline } from "./timeline";
 import { LIGHTS } from "./data";
@@ -24,21 +24,6 @@ const DARK: Lights = { ring: new Array(12).fill(0), clip: 0, radio: 0 };
 const lightsNow = (): Lights =>
   !on ? DARK : (active as HTMLElement | null)?.dataset.view === "lights" ? pattern("take", performance.now() / 1000, rec.now()) : rec.lights();
 
-// the display under the lens: the level of the last 8 seconds, 128 x 32 points like the real one
-function drawDisplay(c: CanvasRenderingContext2D, w: number, h: number) {
-  const px = w / 128;
-  c.fillStyle = "#000";
-  c.fillRect(0, 0, w, h);
-  if (!on) return;
-  c.fillStyle = "#eef4ff";
-  const t = rec.now();
-  for (let i = 0; i < 128; i++) {
-    const v = Math.max(0.04, level(t - (127 - i) * 0.0625));
-    const rows = Math.max(1, Math.round(v * 13));
-    c.fillRect(i * px, (16 - rows) * px, px * 0.8, rows * 2 * px);
-  }
-}
-
 // ---- the device: a still first, the 3D model after the first paint ------------------------
 const el = $("afterhear-device");
 let device: AfterhearDevice | null = null;
@@ -51,10 +36,10 @@ function loadDevice() {
     device = el as AfterhearDevice;
     el.addEventListener("nowebgl", () => root.classList.add("no-webgl"));
     device.lights = lightsNow;
-    device.display = drawDisplay;
     device.progress = state.progress;
     device.view = state.view;
     device.shift = state.shift;
+    measureRoom();
     await device.ready;
     root.classList.add("device-ready");
     if (import.meta.env.DEV) Object.assign(window, { rec, device });
@@ -63,8 +48,19 @@ function loadDevice() {
 const kick = () => loadDevice();
 for (const ev of ["scroll", "pointerdown", "touchstart", "keydown"]) addEventListener(ev, kick, { once: true, passive: true });
 // a phone waits for the first touch or scroll (or 6 s), so the first screen costs no 3D at all
-const later = matchMedia("(pointer: coarse)").matches ? 6000 : 300;
+const later = matchMedia("(pointer: coarse), (max-width: 959px)").matches ? 6000 : 300;
 addEventListener("load", () => setTimeout(() => ("requestIdleCallback" in window ? requestIdleCallback(kick, { timeout: 1500 }) : kick()), later));
+// on a phone the device sits in the room above the words: above the hero words first, then above
+// the tallest note. Measured on resize, given to the device as the top and bottom of that room.
+function measureRoom() {
+  if (!device || wide.matches) return;
+  const head = 64;
+  const heroTop = hero.offsetTop; // both measured in the sticky stage, which starts at the top like the canvas
+  const noteTop = Math.min(...notes.map((n) => n.offsetTop));
+  device.room = { hero: [head, heroTop - 8], notes: [head, noteTop - 36] };
+}
+addEventListener("resize", () => requestAnimationFrame(measureRoom));
+document.fonts?.ready.then(() => measureRoom());
 function setDevice<K extends keyof typeof state>(k: K, v: (typeof state)[K]) {
   if (state[k] === v) return;
   state[k] = v;
@@ -85,8 +81,7 @@ const sticky = $(".stage-sticky");
 const hero = $(".hero-copy");
 const notes = $$<HTMLElement>(".note");
 const leader = $<SVGSVGElement>(".leader");
-const line = $<SVGLineElement>("line", leader);
-const dot = $<SVGCircleElement>("circle", leader);
+const dot = $<SVGCircleElement>(".led", leader);
 const wide = matchMedia("(min-width: 960px)");
 const ASM = 0.3; // the part of the stage in which the device goes together
 const N0 = 0.33, N1 = 0.985; // the notes share the rest
@@ -127,26 +122,36 @@ if (!reduce) {
   };
   addEventListener("scroll", after, { passive: true });
   after();
-  // the leader: a hair line from the note to its part
+  // the leader: a hair line with one elbow, from the note to a lit point on its part. On a phone it
+  // drops from the part to a rule over the note; on a wide screen it runs across to the note's side.
+  const poly = $<SVGPolylineElement>("polyline", leader);
+  const halo = $<SVGCircleElement>(".halo", leader);
   const drawLeader = () => {
     requestAnimationFrame(drawLeader);
     const n = active;
     const v = n ? (vis.get(n) ?? 0) : 0;
     const a = n && device && v > 0 && n.dataset.anchor ? device.anchor({ part: n.dataset.anchor, at: n.dataset.at!.split(",").map(Number) as [number, number, number] }) : null;
-    const o = a ? String(Math.round(v * 90) / 100) : "0";
+    const o = a ? String(Math.round(v * 100) / 100) : "0";
     if (leader.style.opacity !== o) leader.style.opacity = o;
     if (!a) return;
     const r = n!.getBoundingClientRect();
-    const [x2, y2] = wide.matches ? [r.left - 20, r.top + 24] : [r.left + 4, r.top - 16];
-    line.setAttribute("x1", a.x.toFixed(1));
-    line.setAttribute("y1", a.y.toFixed(1));
-    line.setAttribute("x2", x2.toFixed(1));
-    line.setAttribute("y2", y2.toFixed(1));
-    dot.setAttribute("cx", a.x.toFixed(1));
-    dot.setAttribute("cy", a.y.toFixed(1));
+    const f = (x: number) => x.toFixed(1);
+    let pts: number[][];
+    if (wide.matches) {
+      const x = r.left - 28, y = r.top + 22;
+      pts = [[a.x, a.y], [x, a.y], [x, y], [r.left - 10, y]];
+    } else {
+      const y = r.top - 18;
+      pts = [[a.x, a.y], [a.x, y], [r.left, y]];
+    }
+    poly.setAttribute("points", pts.map((p) => p.map(f).join(",")).join(" "));
+    for (const c of [dot, halo]) (c.setAttribute("cx", f(a.x)), c.setAttribute("cy", f(a.y)));
   };
   requestAnimationFrame(drawLeader);
 }
+
+// ---- the specifications: closed to one line per group on a phone, open on a wide screen ----------
+if (wide.matches) $$<HTMLDetailsElement>("#specs details").forEach((d) => (d.open = true));
 
 // ---- the film -----------------------------------------------------------------------------------
 mountFilm(scroller, reduce);
@@ -208,7 +213,7 @@ for (const row of LIGHTS) {
   b.setAttribute("aria-pressed", "false");
   const sw = document.createElement("span");
   sw.className = "sw";
-  sw.style.color = row.pattern === "clip" ? "#ff6a57" : "#ffb02e";
+  sw.style.color = row.pattern === "clip" ? "var(--red)" : "var(--amber)";
   sw.style.background = "currentColor";
   const text = document.createElement("span");
   text.textContent = row.text;

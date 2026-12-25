@@ -6,8 +6,8 @@
     <title>Afterhear. A field recorder that keeps the past</title>
     <meta name="description" content="A pocket field recorder that is always listening. Press KEEP after the sound, and the 25 seconds before it are saved. In development." />
     <meta name="color-scheme" content="light dark" />
-    <meta name="theme-color" content="#0b0a09" media="(prefers-color-scheme: dark)" />
-    <meta name="theme-color" content="#f3eee5" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#1b1c1f" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#e9e5de" media="(prefers-color-scheme: light)" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
     <meta property="og:title" content="Afterhear. A field recorder that keeps the past" />
     <meta property="og:description" content="A pocket field recorder that is always listening. Press KEEP after the sound, and the 25 seconds before it are saved. In development." />
@@ -37,10 +37,10 @@
             <h1 class="hero-mark"><svg class="wm" role="img" aria-label="afterhear"><use href="#wm" /></svg></h1>
             <p class="hero-title">Keep what already happened.</p>
             <p class="lede">A pocket field recorder that is always listening. Press KEEP after the sound, and the 25&nbsp;seconds before it are saved.</p>
-            <p class="actions"><a class="cue" href="#notes">Scroll</a><a class="text-link" href="#film">Watch the film</a></p>
+            <p class="actions"><a class="text-link" href="#film">Watch the film</a><span class="cue" aria-hidden="true">Scroll</span></p>
           </div>
 
-          <svg class="leader" aria-hidden="true"><line /><circle r="3.5" /></svg>
+          <svg class="leader" aria-hidden="true"><polyline /><circle class="halo" r="9" /><circle class="led" r="3.5" /></svg>
           <div class="notes" id="notes">
             <p class="note" data-view="keep" data-anchor="Key" data-at="0.5,1,0.5">
               <span class="lead">It is always listening.</span>
@@ -49,10 +49,6 @@
             <p class="note" data-view="lights" data-anchor="Ring" data-at="0.5,1,0.04">
               <span class="lead">Twelve amber lights round the key.</span>
               They show what it is doing. MARK sets a marker, MODE opens the menu, the knob sets the volume.
-            </p>
-            <p class="note" data-view="screen" data-anchor="Lens" data-at="0.5,1,0.5">
-              <span class="lead">A small display under a smoked window.</span>
-              It shows the level of the sound.
             </p>
             <p class="note" data-view="mics" data-anchor="Mics" data-at="0,0.5,0.5">
               <span class="lead">A microphone in each side wall.</span>
@@ -71,35 +67,29 @@
       </section>
 
       <section id="film" aria-labelledby="film-title">
-        <h2 id="film-title" class="vh">The film: a call, kept</h2>
         <div class="film-scroll">
           <div class="film-stage">
-            <picture class="film-first">
-              <source media="(orientation: portrait)" type="image/avif" />
-              <source media="(orientation: portrait)" type="image/webp" />
-              <source type="image/avif" />
-              <img alt="" decoding="async" />
-            </picture>
-            <video class="film-video" muted playsinline preload="none" aria-label="The Afterhear film, moved by the scroll" tabindex="-1"></video>
-            <ol class="film-captions"></ol>
-            <div class="film-rail" aria-hidden="true"><i></i></div>
-            <div class="film-load" aria-hidden="true"><i></i></div>
-            <button type="button" class="film-sound btn">Play with sound</button>
+            <div class="film-frame">
+              <figure class="film-window">
+                <canvas class="film-canvas" role="img" aria-label="The Afterhear film, moved by the scroll"></canvas>
+                <div class="film-load" aria-hidden="true"><i></i></div>
+              </figure>
+              <div class="film-text">
+                <h2 id="film-title" class="film-title">A call, kept</h2>
+                <ol class="film-captions"></ol>
+                <div class="film-foot">
+                  <ol class="film-dots" aria-hidden="true"></ol>
+                  <button type="button" class="film-sound"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.5v9l7.5-4.5z" /></svg>Watch with sound</button>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
-        <ol class="film-stills" hidden></ol>
+        <ol class="film-stills wide" hidden></ol>
         <dialog class="film-dialog" aria-label="The Afterhear film">
           <video controls playsinline preload="none"></video>
           <form method="dialog"><button class="btn btn-ghost">Close</button></form>
         </dialog>
-        <div class="credits wide">
-          <p class="credits-title">The film is made from the drawings of the board and the case.</p>
-          <ul class="credit-list">
-            <li><span class="role">Map</span> · <a href="https://www.maanmittauslaitos.fi/en/maps-and-spatial-data/datasets-and-interfaces/product-descriptions/elevation-model-2-m">National Land Survey of Finland</a> · <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a></li>
-            <li><span class="role">Birdsong</span> · <a href="https://commons.wikimedia.org/wiki/User:Mysid">Oona Räisänen</a> · Wikimedia Commons, public domain: <a href="https://commons.wikimedia.org/wiki/File:Turdus_merula_2.ogg">blackbird</a>, <a href="https://commons.wikimedia.org/wiki/File:Passer_domesticus.ogg">house sparrows</a>, <a href="https://commons.wikimedia.org/wiki/File:Corvus_cornix.ogg">hooded crow</a></li>
-            <li><span class="role">Images</span> · rendered from the KiCad and FreeCAD models · code written with AI assistance</li>
-          </ul>
-        </div>
       </section>
 
       <section id="try" class="wide" aria-labelledby="try-title">
@@ -108,7 +98,7 @@
           <p>The strip is the memory. Wait for a sound, then press KEEP. The 25 seconds before the press go into the take, and it goes on recording until you press again.</p>
         </div>
         <div class="demo" id="demo">
-          <canvas class="tl" role="img" aria-label="A strip of sound that moves to the left. The last 25 seconds are bright: that is the memory. Older sound fades out. Sound in a kept take turns gold."></canvas>
+          <canvas class="tl" role="img" aria-label="A strip of sound that moves to the left. The last 25 seconds are bright: that is the memory. Older sound fades out. Sound in a kept take turns amber."></canvas>
           <div class="keep-row">
             <div class="ring-host" data-ring="demo"></div>
             <div class="keep-side">
@@ -136,8 +126,8 @@
           <p>As designed. Afterhear is in development, so nothing here is measured yet.</p>
         </header>
         <div class="specs">
-          <section class="sg">
-            <h3>Recording</h3>
+          <details class="sg" open>
+            <summary><h3>Recording</h3></summary>
             <dl>
               <div><dt>Memory</dt><dd>25 s of the past, stereo, 24 bit at 48 kHz, held in RAM only</dd></div>
               <div><dt>Past in a take</dt><dd>0 to 25 s at 48 kHz, up to 75 s at 16 kHz</dd></div>
@@ -147,9 +137,9 @@
               <div><dt>Sound diary</dt><dd>Keeps a slice at a set interval</dd></div>
               <div><dt>Markers</dt><dd>Up to 31 per file, from MARK or the knob</dd></div>
             </dl>
-          </section>
-          <section class="sg">
-            <h3>Audio</h3>
+          </details>
+          <details class="sg">
+            <summary><h3>Audio</h3></summary>
             <dl>
               <div><dt>Microphones</dt><dd>2 x Infineon IM73A135 MEMS, in the side walls, 78 mm apart</dd></div>
               <div><dt>Gain</dt><dd>Two paths per mic, LO and HI (+28.5 dB), joined in firmware. No gain to set</dd></div>
@@ -159,9 +149,9 @@
               <div><dt>Stereo</dt><dd>Channel swap, trim per side, width from mono to double</dd></div>
               <div><dt>Headphones</dt><dd>3.5 mm, TLV320DAC3100, live monitor, 30 volume steps</dd></div>
             </dl>
-          </section>
-          <section class="sg">
-            <h3>Storage</h3>
+          </details>
+          <details class="sg">
+            <summary><h3>Storage</h3></summary>
             <dl>
               <div><dt>Card</dt><dd>microSD, exFAT or FAT32</dd></div>
               <div><dt>Files</dt><dd>WAV, one per take. 32 bit float, 24 bit or 16 bit</dd></div>
@@ -169,27 +159,26 @@
               <div><dt>Long takes</dt><dd>Over 4 GB on exFAT</dd></div>
               <div><dt>Power cut</dt><dd>The open take is repaired at the next start</dd></div>
             </dl>
-          </section>
-          <section class="sg">
-            <h3>Controls</h3>
+          </details>
+          <details class="sg">
+            <summary><h3>Controls</h3></summary>
             <dl>
               <div><dt>Keys</dt><dd>KEEP, MARK, MODE</dd></div>
               <div><dt>Knob</dt><dd>Encoder with push: volume, light level, menu</dd></div>
               <div><dt>Lights</dt><dd>12 amber in a ring round KEEP, red CLIP, amber RADIO</dd></div>
-              <div><dt>Display</dt><dd>0.91 in OLED, 128 x 32, level trace, under a grey acrylic window</dd></div>
               <div><dt>Power</dt><dd>Slide switch in the side wall</dd></div>
             </dl>
-          </section>
-          <section class="sg">
-            <h3>Connections</h3>
+          </details>
+          <details class="sg">
+            <summary><h3>Connections</h3></summary>
             <dl>
               <div><dt>USB-C</dt><dd>Charging, card as a USB drive</dd></div>
               <div><dt>Headphones</dt><dd>3.5 mm stereo</dd></div>
               <div><dt>Wi-Fi</dt><dd>Its own network and a page for takes, settings and updates. Off until you turn it on</dd></div>
             </dl>
-          </section>
-          <section class="sg">
-            <h3>Power</h3>
+          </details>
+          <details class="sg">
+            <summary><h3>Power</h3></summary>
             <dl>
               <div><dt>Cell</dt><dd>LiPo, 50 x 50 x 10 mm, about 3000 mAh</dd></div>
               <div><dt>Charging</dt><dd>USB-C, up to 500 mA</dd></div>
@@ -197,17 +186,17 @@
               <div><dt>Clock</dt><dd>Keeps time while switched off</dd></div>
               <div><dt>Battery life</dt><dd>To be measured on the first board</dd></div>
             </dl>
-          </section>
-          <section class="sg">
-            <h3>Computer</h3>
+          </details>
+          <details class="sg">
+            <summary><h3>Computer</h3></summary>
             <dl>
               <div><dt>Module</dt><dd>Seeed XIAO ESP32-S3 Plus</dd></div>
               <div><dt>Memory</dt><dd>8 MB PSRAM, 16 MB flash</dd></div>
               <div><dt>Updates</dt><dd>Over Wi-Fi, or from the card</dd></div>
             </dl>
-          </section>
-          <section class="sg">
-            <h3>Size and build</h3>
+          </details>
+          <details class="sg">
+            <summary><h3>Size and build</h3></summary>
             <dl>
               <div><dt>Size</dt><dd>80 x 80 x 27 mm</dd></div>
               <div><dt>Case</dt><dd>White nylon (SLS). Knob and power slider in white ASA</dd></div>
@@ -216,15 +205,14 @@
               <div><dt>Base</dt><dd>4 screws, 4 rubber feet, 1/4 in tripod thread</dd></div>
               <div><dt>Board</dt><dd>72 x 72 mm, black, gold finish, Kallio contour art</dd></div>
             </dl>
-          </section>
+          </details>
         </div>
       </section>
 
       <section id="order" class="wide" aria-labelledby="order-title">
-        <svg class="wm order-mark" aria-hidden="true"><use href="#wm" /></svg>
-        <h2 id="order-title">Not for sale yet</h2>
+                <h2 id="order-title">Not for sale yet</h2>
         <p>Designed, checked and written. The first board is next.</p>
-        <p><a class="btn btn-ghost" href="https://github.com/Alejo-end/afterhear-site" target="_blank" rel="noopener">This page on GitHub</a></p>
+        <p><a class="btn" href="https://github.com/Alejo-end/afterhear-site" target="_blank" rel="noopener">Follow on GitHub</a></p>
       </section>
 
       <footer class="foot wide">
