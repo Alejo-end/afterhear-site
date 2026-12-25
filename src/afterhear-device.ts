@@ -249,6 +249,7 @@ export class AfterhearDevice extends HTMLElement {
     }
     this.model.remove(scene);
     this.addGlow();
+    this.addShadow();
     this.addScreen();
     this.rAssembled = 58; // half the diagonal of the 78 mm case, and a little air
 
@@ -343,6 +344,30 @@ export class AfterhearDevice extends HTMLElement {
     part.obj.localToWorld(v).project(this.camera);
     if (v.z > 1) return null;
     return { x: ((v.x + 1) / 2) * this.clientWidth, y: ((1 - v.y) / 2) * this.clientHeight };
+  }
+
+  // a soft shadow under the base, so the white case sits on the white page instead of floating.
+  // It belongs to the base: it moves and fades with it.
+  private addShadow() {
+    const base = this.parts.find((p) => p.layer === "base" && /^Base/.test(p.name));
+    if (!base) return;
+    const g = document.createElement("canvas");
+    g.width = g.height = 128;
+    const c = g.getContext("2d")!;
+    const grad = c.createRadialGradient(64, 64, 8, 64, 64, 64);
+    grad.addColorStop(0, "rgba(20,18,16,0.55)");
+    grad.addColorStop(0.45, "rgba(20,18,16,0.28)");
+    grad.addColorStop(1, "rgba(20,18,16,0)");
+    c.fillStyle = grad;
+    c.fillRect(0, 0, 128, 128);
+    const m = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(g), transparent: true, depthWrite: false, toneMapped: false });
+    m.userData.opacity = 0.7;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(118, 118), m);
+    plane.rotation.x = -Math.PI / 2;
+    plane.position.set(C[0] - base.home.x, base.lo - 0.4 - base.home.y, C[2] - base.home.z);
+    plane.renderOrder = -1;
+    base.obj.add(plane);
+    base.mats.push(m);
   }
 
   // a soft halo over each LED: the 12 of the ring on the frosted light ring, CLIP and RADIO
