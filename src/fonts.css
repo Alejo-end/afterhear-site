@@ -1,0 +1,41 @@
+/* The faces of the page, in one place. To change a face: put its subset woff2 in src/fonts/ (and its
+   licence in public/fonts/), change the @font-face below and the two variables. The fallbacks are
+   metric matched, so the page does not move when the face arrives.
+
+   Now: Fraunces (SIL OFL 1.1), the face of the name on the board, pinned to its soft form (SOFT 100,
+   WONK 0) with the optical size axis kept (9 to 144) and weights 300 to 700. Figtree (SIL OFL 1.1),
+   the face of the film's small type. Both subset to Latin. */
+@font-face {
+  font-family: "AH Display";
+  src: url("./fonts/fraunces.woff2") format("woff2");
+  font-weight: 300 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "AH Text";
+  src: url("./fonts/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "AH Display fallback";
+  src: local("Georgia");
+  size-adjust: 113.4%;
+  ascent-override: 86.3%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "AH Text fallback";
+  src: local("Arial"), local("Helvetica");
+  size-adjust: 98.9%;
+  ascent-override: 96.1%;
+  descent-override: 25.3%;
+  line-gap-override: 0%;
+}
+:root {
+  --font-display: "AH Display", "AH Display fallback", Georgia, serif;
+  --font-text: "AH Text", "AH Text fallback", system-ui, sans-serif;
+}

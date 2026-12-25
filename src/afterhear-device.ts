@@ -5,7 +5,10 @@
 //   device.shift = 0..1      slides it into the left half (desktop) or the top (phone)
 //   device.lights = fn       how bright each LED is now (the model of the firmware's lights)
 //   device.press()           the KEEP key goes down
+//   device.display = fn      draws the display under the lens (a model with Lens and Oled parts)
+//   device.anchor(a)         where a point of a part is on the screen, for the captions
 //
+// What each part is made of and how it moves with the others: src/materials.ts.
 // The model (public/model/afterhear.glb) is in the board's frame: metres, x along the board
 // from the door wall, y up from the board's underside, z towards the front. It comes apart
 // the way it is built: the base with the cell in its cradle and the cradle lid, the board,
@@ -17,20 +20,10 @@ import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { toCreasedNormals } from "three/addons/utils/BufferGeometryUtils.js";
 import { LEDS, type Lights } from "./recorder";
+import { FINISHES, ruleFor, type Finish, type Layer } from "./materials";
 
-type Layer = "screws" | "base" | "cell" | "lid" | "board" | "bits" | "shell" | "mics" | "door" | "knob";
-function layerOf(name: string): Layer {
-  if (/^Screws/.test(name)) return "screws";
-  if (/^(Base|Feet|Tripod)/.test(name)) return "base";
-  if (/^Cell/.test(name)) return "cell";
-  if (/^Lid/.test(name)) return "lid";
-  if (/^(Ring|Key|Gain_pipe)/.test(name)) return "bits";
-  if (/^(Mics|Mic_gaskets|Vents)/.test(name)) return "mics"; // they sit on the shell's side walls and move with it
-  if (/^(Shell|Inserts|Magnets_shell|Pwr_slider)/.test(name)) return "shell";
-  if (/^(Frame|Door|Pin|Magnets_door)/.test(name)) return "door";
-  if (/^Knob/.test(name)) return "knob";
-  return "board"; // the board, its parts and the card
-}
+/** A point on a part: fractions of its box in the model frame (0 0 0 the low corner, 1 1 1 the high). */
+export type Anchor = { part: string; at: [number, number, number] };
 // how far each layer stands from its place while the device is apart, in mm: up, and for the
 // door also out of its wall
 const APART: Record<Layer, [number, number]> = {
@@ -64,6 +57,7 @@ export const VIEWS: Record<string, View> = {
   power: { tilt: 0.36, yaw: 0.6, zoom: 1, focus: C, open: 1 },
   case: { tilt: 0.42, yaw: 0.95, zoom: 1.02, focus: C },
   lights: { tilt: 1.2, yaw: 0, zoom: 1.35, focus: [36, 10, 36] },
+  screen: { tilt: 1.0, yaw: -0.15, zoom: 1.3, focus: [36, 8, 50] },
   spin: { tilt: 0.5, yaw: -0.5, zoom: 0.86, focus: C },
 };
 
@@ -89,6 +83,7 @@ type Part = {
   spin: number; // turns about its own axis while apart (screws, knob)
   window: [number, number];
   mats: THREE.Material[];
+  box: THREE.Box3; // in mm, the model frame, together
 };
 
 export class AfterhearDevice extends HTMLElement {
@@ -118,7 +113,10 @@ export class AfterhearDevice extends HTMLElement {
   private rAssembled = 60;
   private portrait = false;
   private lightSig = 0;
+  private screen: { tex: THREE.CanvasTexture; ctx: CanvasRenderingContext2D; last: number } | null = null;
   lights: (() => Lights) | null = null;
+  /** draws the display (the level trace) into a 2D canvas, 256 x 64 */
+  display: ((c: CanvasRenderingContext2D, w: number, h: number) => void) | null = null;
   ready: Promise<void>;
   private resolveReady!: () => void;
 
@@ -204,7 +202,7 @@ export class AfterhearDevice extends HTMLElement {
   private async load() {
     const loader = new GLTFLoader();
     loader.setMeshoptDecoder(MeshoptDecoder);
-    const gltf = await loader.loadAsync(`${import.meta.env.BASE_URL}model/afterhear.glb`);
+    const gltf = await loader.loadAsync(`${import.meta.env.BASE_URL}model/afterhear.glb?v=${__GLB_VERSION__}`);
     const scene = gltf.scene;
     scene.scale.setScalar(1000); // metres to mm
     this.pivot.quaternion.identity();
@@ -218,7 +216,7 @@ export class AfterhearDevice extends HTMLElement {
     ORDER.forEach((l, k) => windows.set(l, [k / ORDER.length, Math.min(1, (k + 1.4) / ORDER.length)]));
     for (const obj of [...scene.children]) {
       const name = obj.name;
-      const layer = layerOf(name);
+      const layer = ruleFor(name).layer;
       const mats = this.material(obj);
       const box = new THREE.Box3().setFromObject(obj);
       const pivot = new THREE.Group();
@@ -228,7 +226,7 @@ export class AfterhearDevice extends HTMLElement {
       pivot.updateMatrixWorld(true);
       pivot.attach(obj);
       this.parts.push({
-        obj: pivot, name, layer, mats,
+        obj: pivot, name, layer, mats, box,
         home: pivot.position.clone(),
         lo: box.min.y, hi: box.max.y,
         spin: /^Knob/.test(name) ? Math.PI * 1.5 : 0,
@@ -237,6 +235,7 @@ export class AfterhearDevice extends HTMLElement {
     }
     this.model.remove(scene);
     this.addGlow();
+    this.addScreen();
     this.rAssembled = 58; // half the diagonal of the 78 mm case, and a little air
 
     try {
@@ -250,30 +249,26 @@ export class AfterhearDevice extends HTMLElement {
     this.resolveReady();
   }
 
-  // The case parts come without normals and with one grey: the page gives each its material.
-  // The board and its parts keep what KiCad and the texture painter gave them.
+  // The case parts come without normals and with one grey: the page gives each the finish that
+  // src/materials.ts names. The board and its parts keep what KiCad and the texture painter gave them.
   private material(obj: THREE.Object3D): THREE.Material[] {
     const name = obj.name;
-    const asa = () => new THREE.MeshPhysicalMaterial({ color: 0xd9d7d0, roughness: 0.68, metalness: 0, sheen: 0.25, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff) });
-    const dark = () => new THREE.MeshPhysicalMaterial({ color: 0x1a1a1c, roughness: 0.6, metalness: 0 });
-    const steel = () => new THREE.MeshPhysicalMaterial({ color: 0x8d8d90, roughness: 0.34, metalness: 0.9 });
-    const brass = () => new THREE.MeshPhysicalMaterial({ color: 0xc9a25a, roughness: 0.32, metalness: 0.95 });
-    let pick: (() => THREE.Material) | null = null;
-    if (/^(Shell|Frame|Door|Base|Lid|Pwr_slider)/.test(name)) pick = asa;
-    else if (/^(Key|Knob)/.test(name)) pick = () => new THREE.MeshPhysicalMaterial({ color: 0x232325, roughness: 0.5, metalness: 0, clearcoat: 0.25, clearcoatRoughness: 0.5 });
-    else if (/^(Ring|Gain_pipe)/.test(name)) {
-      pick = () => {
-        const m = new THREE.MeshPhysicalMaterial({ color: 0xf1ecdf, roughness: 0.42, metalness: 0, emissive: new THREE.Color(0xffa826), emissiveIntensity: 0 });
-        if (/^Ring/.test(name)) this.ringMat = m;
-        return m;
-      };
-    } else if (/^(Screws|Pin|Jack)/.test(name)) pick = steel;
-    else if (/^(Inserts|Tripod)/.test(name)) pick = brass;
-    else if (/^Cell/.test(name)) pick = () => new THREE.MeshPhysicalMaterial({ color: 0x9a9da3, roughness: 0.36, metalness: 0.75 });
-    else if (/^(Feet|Mic_gaskets|Mic_cables|Keep_switch|Pwr_switch|Card|Vents)/.test(name)) pick = dark;
-    else if (/^Mics/.test(name)) pick = () => new THREE.MeshPhysicalMaterial({ color: 0xd9ae5a, roughness: 0.4, metalness: 0.6, emissive: new THREE.Color(0xd9ae5a), emissiveIntensity: 0.55 });
-    else if (/^Magnets/.test(name)) pick = steel;
-    else if (/^(Xiao|Encoder)/.test(name)) pick = () => new THREE.MeshPhysicalMaterial({ color: 0xa9a9a6, roughness: 0.38, metalness: 0.85 });
+    const f = ruleFor(name).finish;
+    const spec = f ? (FINISHES[f] as Finish) : null;
+    const pick = spec
+      ? () => {
+          const m = new THREE.MeshPhysicalMaterial({
+            color: spec.color, roughness: spec.roughness, metalness: spec.metalness ?? 0,
+            clearcoat: spec.clearcoat ?? 0, clearcoatRoughness: spec.clearcoatRoughness ?? 0,
+            sheen: spec.sheen ?? 0, sheenRoughness: 0.8, sheenColor: new THREE.Color(0xffffff),
+            emissive: new THREE.Color(spec.emissive ?? 0), emissiveIntensity: spec.emissiveIntensity ?? 0,
+          });
+          m.userData.opacity = spec.opacity ?? 1;
+          if (m.userData.opacity < 1) (m.transparent = true), (m.opacity = m.userData.opacity), (m.depthWrite = false);
+          if (f === "ring" && /^Ring/.test(name)) this.ringMat = m;
+          return m;
+        }
+      : null;
     const out: THREE.Material[] = [];
     obj.traverse((o) => {
       const mesh = o as THREE.Mesh;
@@ -281,6 +276,7 @@ export class AfterhearDevice extends HTMLElement {
       const g = mesh.geometry as THREE.BufferGeometry;
       if (!g.getAttribute("normal")) mesh.geometry = toCreasedNormals(g, THREE.MathUtils.degToRad(34));
       if (pick) mesh.material = pick();
+      if (spec?.opacity) mesh.renderOrder = 4; // the lens over the display
       const mats = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
       for (const mm of mats) {
         const s = mm as THREE.MeshStandardMaterial;
@@ -288,10 +284,51 @@ export class AfterhearDevice extends HTMLElement {
           s.map.anisotropy = 8;
           s.envMapIntensity = 0.85;
         }
+        mm.userData.opacity ??= 1;
         out.push(mm);
       }
     });
     return out;
+  }
+
+  // the display under the lens: its lit area (22.4 x 5.6 mm) in the middle of the lens, drawn by
+  // this.display. Only a model with a Lens and an Oled part has one.
+  private addScreen() {
+    const lens = this.parts.find((p) => /^Lens/.test(p.name));
+    const oled = this.parts.find((p) => /^Oled/.test(p.name));
+    if (!lens || !oled) return;
+    const cv = document.createElement("canvas");
+    cv.width = 256;
+    cv.height = 64;
+    const ctx = cv.getContext("2d")!;
+    const tex = new THREE.CanvasTexture(cv);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = 4;
+    const m = new THREE.MeshBasicMaterial({ map: tex, transparent: true, depthWrite: false, toneMapped: false });
+    m.userData.opacity = 1;
+    const plane = new THREE.Mesh(new THREE.PlaneGeometry(22.38, 5.58), m);
+    plane.rotation.x = -Math.PI / 2;
+    const c = lens.box.getCenter(new THREE.Vector3());
+    plane.position.set(c.x - oled.home.x, oled.box.max.y + 0.05 - oled.home.y, c.z - oled.home.z);
+    plane.renderOrder = 3;
+    oled.obj.add(plane);
+    oled.mats.push(m);
+    this.screen = { tex, ctx, last: 0 };
+  }
+
+  /** where a point of a part is on the screen now, in CSS pixels of this element, or null */
+  anchor(a: Anchor): { x: number; y: number } | null {
+    const part = this.parts.find((p) => p.name === a.part);
+    if (!part || !part.obj.visible) return null;
+    const b = part.box;
+    const v = new THREE.Vector3(
+      b.min.x + (b.max.x - b.min.x) * a.at[0] - part.home.x,
+      b.min.y + (b.max.y - b.min.y) * a.at[1] - part.home.y,
+      b.min.z + (b.max.z - b.min.z) * a.at[2] - part.home.z,
+    );
+    part.obj.localToWorld(v).project(this.camera);
+    if (v.z > 1) return null;
+    return { x: ((v.x + 1) / 2) * this.clientWidth, y: ((1 - v.y) / 2) * this.clientHeight };
   }
 
   // a soft halo over each LED: the 12 of the ring on the frosted light ring, CLIP and RADIO
@@ -364,7 +401,7 @@ export class AfterhearDevice extends HTMLElement {
     for (let i = 0; i < 3; i++) v.focus[i] = ease(v.focus[i], tv.focus[i]);
     this.pressNow = ease(this.pressNow, this.pressTarget, 0.45);
     this.shiftNow = ease(this.shiftNow, this._shift, 0.08);
-    this.openNow = ease(this.openNow, (tv.open ?? 0) * turn, 0.06);
+    this.openNow = ease(this.openNow, (tv.open ?? 0) * turn, 0.09);
     // a section may take the device apart again
     const asm = Math.min(span(p, ...P_ASM), 1 - this.openNow);
 
@@ -387,13 +424,14 @@ export class AfterhearDevice extends HTMLElement {
       const gone = f < 0.02;
       if (part.obj.visible === gone) part.obj.visible = !gone;
       for (const m of part.mats) {
-        const see = f < 0.995;
+        const base = m.userData.opacity as number;
+        const see = f < 0.995 || base < 1;
         if (m.transparent !== see) {
           m.transparent = see;
           m.depthWrite = !see;
           m.needsUpdate = true;
         }
-        m.opacity = f;
+        m.opacity = f * base;
       }
     }
     if (!this.parts.length) lowNow = highNow = 0;
@@ -468,6 +506,13 @@ export class AfterhearDevice extends HTMLElement {
     }
     if (sig !== this.lightSig) moving = true;
     this.lightSig = sig;
+    // the display: a new picture 15 times a second while it shows
+    if (this.screen && this.display && this.fadeNow.shell > 0.02 && now - this.screen.last > 66) {
+      this.screen.last = now;
+      this.display(this.screen.ctx, 256, 64);
+      this.screen.tex.needsUpdate = true;
+      moving = true;
+    }
 
     if (!(moving || idle > 0 || this.dirty)) return;
     this.dirty = false;

@@ -1,0 +1,49 @@
+{
+  "_": "The scroll film. tools/film.mjs makes the media from the film renders, src/film.ts plays them. Times are seconds of the film. To use a new render: change the times here if the story moved, run tools/film.mjs, build.",
+  "start": 0,
+  "end": 50,
+  "fps": 15,
+  "screensPerSecond": 0.32,
+  "chapters": [
+    {
+      "from": -0.5,
+      "to": 6.6,
+      "text": "Kallio, Helsinki, seen from above."
+    },
+    {
+      "from": 7.2,
+      "to": 12.6,
+      "text": "The board carries the same contour lines."
+    },
+    {
+      "from": 13.2,
+      "to": 18.0,
+      "text": "A flat cell, the board, then the case."
+    },
+    {
+      "from": 19.0,
+      "to": 26.6,
+      "text": "The strip is the last 25 seconds. Older sound is gone."
+    },
+    {
+      "from": 27.2,
+      "to": 32.8,
+      "text": "A blackbird, recorded in southern Finland."
+    },
+    {
+      "from": 33.2,
+      "to": 35.8,
+      "text": "One press, after the sound."
+    },
+    {
+      "from": 36.4,
+      "to": 41.6,
+      "text": "The 25 seconds before the press are in the take."
+    },
+    {
+      "from": 42.4,
+      "to": 49.4,
+      "text": "One WAV file for each take, on the microSD card."
+    }
+  ]
+}
