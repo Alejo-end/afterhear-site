@@ -92,7 +92,7 @@ step 2 before the first build. The live copy is on the `gh-pages` branch.
   so a new model is never hidden by a cache.
 - After a new model, make the still again: `npm run build`, `npx vite preview --port 4173`,
   then `node tools/hero-still.mjs http://localhost:4173/` (needs Playwright), and build again.
-- `public/img/share.jpg` (link previews) comes from `tools/images.mjs`.
+- `public/img/share.jpg` (link previews) comes from `node tools/images.mjs`, run from the site after the new still: it reads `media/hero/hero-portrait.webp` and `src/brand/wordmark.svg`.
 
 ## Deploy
 

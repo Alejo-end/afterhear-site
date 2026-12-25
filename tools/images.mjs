@@ -1,5 +1,6 @@
 // Makes the picture that link previews show: the still of the device (tools/hero-still.mjs) and the
-// wordmark (src/brand/wordmark.svg) on the nylon ground of the page.
+// wordmark (src/brand/wordmark.svg) on the nylon ground of the page. Run it after tools/hero-still.mjs,
+// from this repository: it reads its files next to tools/, so a copy elsewhere (tools/work/npm) does not find them.
 //
 //   node tools/images.mjs
 //
