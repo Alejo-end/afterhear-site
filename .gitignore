@@ -1,0 +1,14 @@
+node_modules
+dist
+.DS_Store
+tools/work
+tools/private
+# made by tools/film.mjs from the film renders; kept out of git so each new render does not grow
+# the history. tools/deploy.sh builds from the local copy.
+media/film
+*.before-reve
+
+# local only: the model build and the page audits
+tools/assemble.mjs
+tools/board-tex.mjs
+docs
